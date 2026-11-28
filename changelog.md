@@ -4,6 +4,12 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 
 
+## [4.5.0] - 2026-11-29
+
+- Az állománystatisztikában a lista rendezési opcióinak sorrendjét a felhasználói szokásokhoz igazítottuk.
+
+
+
 ## [4.4.0] - 2026-11-27
 
 - Visszavonás és Mégis menüpontok tiltása mindhárom modulban, ha nincs visszavonható vagy ismételhető művelet a képernyőolvasó visszajelzésének javítására.

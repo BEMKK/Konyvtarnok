@@ -150,9 +150,7 @@ class UjdonsagokDialog(wx.Dialog):
         main_sizer.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 15)
         
         ujdonsagok_lista = [
-            "Visszavonás és Mégis menüpontok tiltása, ha nincs visszavonható vagy ismételhető művelet a képernyőolvasó visszajelzésének javítására.",
-            "Javítva a főablak lista fókuszának megtartása rendezéskor.",
-            "Javítások és frissítések a súgóban."
+            "Az állománystatisztikában a lista rendezési opcióinak sorrendjét a felhasználói szokásokhoz igazítottuk."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)
