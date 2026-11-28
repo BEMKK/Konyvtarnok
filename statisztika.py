@@ -38,9 +38,9 @@ class StatisztikaDialog(wx.Dialog):
         ]
 
         self.rendezesi_opciok = [
+            ("szempont", "Szűrési szempont szerint"),
             ("cim", "Cím szerint"),
-            ("aktualis", "Aktuális rendezés szerint"),
-            ("szempont", "Szűrési szempont szerint")
+            ("aktualis", "Aktuális rendezés szerint")
         ]
 
         self.init_ui()
