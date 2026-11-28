@@ -8,6 +8,7 @@
 .env.local
 allomanyjegyzek.json
 deziderata.json
+koncepcio.md
 settings.json
 
 # Python gyorsítótár és fordított fájlok (JAVÍTVA)
