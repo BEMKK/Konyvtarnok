@@ -150,7 +150,8 @@ class UjdonsagokDialog(wx.Dialog):
         main_sizer.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 15)
         
         ujdonsagok_lista = [
-            "Az állománystatisztikában a lista rendezési opcióinak sorrendjét a felhasználói szokásokhoz igazítottuk."
+            "Az állománystatisztikában a lista rendezési opcióinak sorrendjét a felhasználói szokásokhoz igazítottuk.",
+            "Alt + T gyorsbillentyű a szűrés törlése gombhoz."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)
