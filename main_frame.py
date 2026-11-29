@@ -85,7 +85,7 @@ class Konyvtarnok(wx.Frame):
         self.kereso_ctrl.ShowCancelButton(True)
 
         bmp_refresh = wx.ArtProvider.GetBitmap(wx.ART_UNDO, wx.ART_BUTTON, (16, 16))
-        self.gomb_szuro_torles = wx.Button(panel, label="Szűrés törlése")
+        self.gomb_szuro_torles = wx.Button(panel, label="Szűrés &törlése")
         self.gomb_szuro_torles.SetBitmap(bmp_refresh)
         self.gomb_szuro_torles.Disable()
 
