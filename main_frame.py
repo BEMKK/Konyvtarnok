@@ -1047,6 +1047,17 @@ class Konyvtarnok(wx.Frame):
         self.Layout()
 
     def szuro_torlese(self, torolje_a_mezoet=True):
+        # A statisztikai szűrés átírja a lista rendezési kulcsát (lista.rendezes_kulcs),
+        # de ezt a config-ba szándékosan nem menti (lásd OnStatisztika / OnRendezes).
+        # Törléskor ezért a settings.json-ban tárolt, felhasználó által beállított
+        # rendezést állítjuk vissza. Élő keresős szűrésnél ez noop, mert ott a
+        # rendezes_kulcs nem változott meg.
+        mentett_rendezes = load_settings().get("alapertelmezett_rendezes", "cim")
+        if hasattr(self.lista, 'Rendezes'):
+            self.lista.Rendezes(mentett_rendezes)
+        if hasattr(self, 'menusor') and hasattr(self.menusor, 'RendezesJelolese'):
+            self.menusor.RendezesJelolese(mentett_rendezes)
+
         if hasattr(self.lista, 'FeltoltLista'):
             self.lista.FeltoltLista()
         else:
