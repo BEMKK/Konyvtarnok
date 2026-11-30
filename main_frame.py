@@ -135,6 +135,7 @@ class Konyvtarnok(wx.Frame):
 
         # GYORSBILLENTYŰK (Visszaállítva!)
         id_kereso_fokusz = wx.NewIdRef()
+        id_szuro_torles = wx.NewIdRef()
 
         # A Delete billentyűt NEM kötjük itt külön is a törléshez: a Fájl
         # menü 'Könyv(ek) eltávolítása' pontja (menusor.torles) már saját
@@ -145,6 +146,8 @@ class Konyvtarnok(wx.Frame):
         # ablak kétszeri megjelenését okozva).
         accel_tbl = wx.AcceleratorTable([
             (wx.ACCEL_CTRL, ord('F'), id_kereso_fokusz),
+            (wx.ACCEL_ALT, ord('T'), id_szuro_torles),
+            (wx.ACCEL_ALT, ord('t'), id_szuro_torles),
         ])
         self.SetAcceleratorTable(accel_tbl)
 
@@ -187,6 +190,7 @@ class Konyvtarnok(wx.Frame):
         self.Bind(wx.EVT_UPDATE_UI, self.OnUpdateRedoUI, id=self.menusor.redo.GetId())
 
         self.Bind(wx.EVT_MENU, lambda e: self.kereso_ctrl.SetFocus(), id=id_kereso_fokusz)
+        self.Bind(wx.EVT_MENU, self.OnAltTSzuroTorles, id=id_szuro_torles)
 
         # GOMB ÉS KERESŐ ESEMÉNYEK (Visszaállítva!)
         gomb_uj.Bind(wx.EVT_BUTTON, self.OnUjKonyv)
@@ -1058,6 +1062,10 @@ class Konyvtarnok(wx.Frame):
             self.kereso_ctrl.SetValue("")
         self.Layout()
 
+    def OnAltTSzuroTorles(self, event=None):
+        if hasattr(self, 'gomb_szuro_torles') and self.gomb_szuro_torles.IsEnabled():
+            self.szuro_torlese()
+
     def on_konyvtarnok_kereso(self, event):
         if self.konyvtarnok_kereso_frame is None:
             self.konyvtarnok_kereso_frame = KonyvtarnokKeresoApp(parent=self)
@@ -1192,9 +1200,9 @@ class Konyvtarnok(wx.Frame):
     def OnStatisztika(self, event):
         dlg = StatisztikaDialog(self, self.db, meglevo_rendezes=self.lista.rendezes_kulcs)
         if dlg.ShowModal() == wx.ID_OK:
-            kulcs = dlg.get_aktualis_kulcs()
-            keresett_ertek = dlg.combo_ertek.GetValue().strip()
+            kulcs, keresett_ertek, kulcs2, keresett_ertek2 = dlg.get_szuresi_parameterek()
             megjelenitett_nev = dict(dlg.statisztikai_mezok).get(kulcs, kulcs)
+            megjelenitett_nev2 = dict(dlg.statisztikai_mezok).get(kulcs2, kulcs2) if kulcs2 else None
 
             # Lekérjük a választott rendezési kulcsot (évszázad/évtized esetén automatikusan "ev")
             uj_rendezes = dlg.get_kivalasztott_rendezesi_kulcs()
@@ -1205,7 +1213,9 @@ class Konyvtarnok(wx.Frame):
                 elif hasattr(self.db, 'get_osszes_konyv'):
                     self.teljes_adatlista = self.db.get_osszes_konyv()
 
-            leszurt_adatok, predikatum, is_hianyzo = statisztikai_szures(self.teljes_adatlista, kulcs, keresett_ertek)
+            leszurt_adatok, predikatum, is_hianyzo = statisztikai_szures(
+                self.teljes_adatlista, kulcs, keresett_ertek, kulcs2, keresett_ertek2
+            )
 
             if leszurt_adatok:
                 # A kiválasztott/meghatározott rendezést érvényesítjük a listán
@@ -1218,13 +1228,26 @@ class Konyvtarnok(wx.Frame):
                 talalatok_szama = len(leszurt_adatok)
                 self.FrissitStatusBar()
         
-                label_val = "Hiányzó adatok" if is_hianyzo else f"'{keresett_ertek}'"
-                self.szuro_kijelzo.SetLabel(f"Statisztika szűrés: {megjelenitett_nev} = {label_val} ({talalatok_szama} találat)")
+                label_val = "Hiányzó adatok" if keresett_ertek == "Nincs kitöltve" else f"'{keresett_ertek}'"
+                if kulcs2 and keresett_ertek2:
+                    label_val2 = "Hiányzó adatok" if keresett_ertek2 == "Nincs kitöltve" else f"'{keresett_ertek2}'"
+                    self.szuro_kijelzo.SetLabel(
+                        f"Statisztika szűrés: {megjelenitett_nev} = {label_val} ÉS {megjelenitett_nev2} = {label_val2} ({talalatok_szama} találat)"
+                    )
+                else:
+                    self.szuro_kijelzo.SetLabel(
+                        f"Statisztika szűrés: {megjelenitett_nev} = {label_val} ({talalatok_szama} találat)"
+                    )
                 self.gomb_szuro_torles.Enable()
                 self.szuro_kijelzo.GetParent().Layout()
                 self.Layout()
+                self.lista.SetFocus()
             else:
-                wx.MessageBox(f"Nincs találat a(z) '{keresett_ertek}' értékre.", "Szűrés", wx.OK | wx.ICON_INFORMATION, self)
+                if kulcs2 and keresett_ertek2:
+                    msg = f"Nincs találat a(z) '{keresett_ertek}' és '{keresett_ertek2}' feltételekre."
+                else:
+                    msg = f"Nincs találat a(z) '{keresett_ertek}' értékre."
+                wx.MessageBox(msg, "Szűrés", wx.OK | wx.ICON_INFORMATION, self)
         dlg.Destroy()
 
     def OnUjdonsagok(self, event):

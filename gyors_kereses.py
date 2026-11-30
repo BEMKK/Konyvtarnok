@@ -74,8 +74,13 @@ class GyorsListaKereso:
 
         # Vezérlőkarakterek (Enter '\r', Tab '\t', Esc '\x1b', Ctrl+C '\x03' stb.)
         # nem kerülhetnek a keresőpufferbe, és az eseményt tovább kell engedni.
-        # A módosítóbillentyűket szándékosan nem tiltjuk: az AltGr (= Ctrl+Alt)
-        # billentyűvel gépelt karakterek is érvényes, nyomtatható karakterek.
+        # Ha a sima Alt billentyű le van nyomva (de a Ctrl nincs, tehát nem AltGr),
+        # akkor az gyorsbillentyű (pl. Alt+T, Alt+C stb.), nem gépelt keresőkarakter.
+        # Az AltGr (= Ctrl+Alt) billentyűvel gépelt karaktereket viszont átengedjük.
+        if event.AltDown() and not event.ControlDown():
+            event.Skip()
+            return
+
         if karakter and karakter.isprintable():
             feldolgozo_fv(karakter)
         else:
