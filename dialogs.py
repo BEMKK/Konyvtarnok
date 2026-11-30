@@ -150,7 +150,8 @@ class UjdonsagokDialog(wx.Dialog):
         main_sizer.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 15)
         
         ujdonsagok_lista = [
-            "Az állománystatisztikában a lista rendezési opcióinak sorrendjét a felhasználói szokásokhoz igazítottuk.",
+            "A statisztikában a második szempontnál is kiválasztható a feltétel értéke, és arra az állomány leszűrhető.",
+            "Ugyanitt a lista rendezési opcióinak sorrendjét a felhasználói szokásokhoz igazítottuk.",
             "Alt + T gyorsbillentyű a szűrés törlése gombhoz."
         ]
 
