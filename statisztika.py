@@ -19,7 +19,7 @@ class StatisztikaDialog(wx.Dialog):
         super().__init__(
             parent,
             title="Állománystatisztika",
-            size=(700, 600),
+            size=(700, 650),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.db = db
@@ -57,10 +57,10 @@ class StatisztikaDialog(wx.Dialog):
         main_sizer.Add(cim_label, 0, wx.ALL, 15)
 
         # Mező választó sizer
-        grid_sizer = wx.FlexGridSizer(rows=5, cols=2, hgap=10, vgap=12)
+        grid_sizer = wx.FlexGridSizer(rows=6, cols=2, hgap=10, vgap=12)
         grid_sizer.AddGrowableCol(1, 1)
 
-        lbl_mezo = wx.StaticText(self, label="Szűrési szempont:")
+        lbl_mezo = wx.StaticText(self, label="Első szűrési szempont:")
         self.choice_mezo = wx.Choice(self, choices=[nev for _, nev in self.statisztikai_mezok])
         self.choice_mezo.SetSelection(0)
         self.choice_mezo.Bind(wx.EVT_CHOICE, self.on_mezo_changed)
@@ -68,23 +68,16 @@ class StatisztikaDialog(wx.Dialog):
         grid_sizer.Add(lbl_mezo, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 15)
         grid_sizer.Add(self.choice_mezo, 1, wx.EXPAND | wx.RIGHT, 15)
 
-        lbl_ertek = wx.StaticText(self, label="Feltétel értéke:")
+        lbl_ertek = wx.StaticText(self, label="Első feltétel értéke:")
         self.combo_ertek = wx.ComboBox(self, style=wx.CB_DROPDOWN)
         self.frissit_ertekek_listaja()
 
         grid_sizer.Add(lbl_ertek, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 15)
         grid_sizer.Add(self.combo_ertek, 1, wx.EXPAND | wx.RIGHT, 15)
 
-        lbl_rendezes = wx.StaticText(self, label="Találatok rendezése:")
-        self.choice_rendezes = wx.Choice(self, choices=[nev for _, nev in self.rendezesi_opciok])
-        self.choice_rendezes.SetSelection(0)
-
-        grid_sizer.Add(lbl_rendezes, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 15)
-        grid_sizer.Add(self.choice_rendezes, 1, wx.EXPAND | wx.RIGHT, 15)
-
         # 3. Két szempont összevetése (Checkbox)
         self.chk_masodik_mezo = wx.CheckBox(self, label="Második szempont hozzáadása (Összevetés)")
-        self.chk_masodik_mezo.SetToolTip("Pipálja be, ha két tulajdonság kapcsolatát szeretné vizsgálni egy táblázatban.")
+        self.chk_masodik_mezo.SetToolTip("Pipálja be, ha két tulajdonság kapcsolatát szeretné vizsgálni egy táblázatban vagy célzott szűrésben.")
         self.chk_masodik_mezo.Bind(wx.EVT_CHECKBOX, self.on_masodik_mezo_toggle)
 
         grid_sizer.Add(wx.StaticText(self, label=""), 0) # Üres cella az igazításhoz
@@ -96,9 +89,28 @@ class StatisztikaDialog(wx.Dialog):
         self.choice_mezo2 = wx.Choice(self, choices=[nev for _, nev in self.statisztikai_mezok])
         self.choice_mezo2.SetSelection(1 if len(self.statisztikai_mezok) > 1 else 0)
         self.choice_mezo2.Disable()
+        self.choice_mezo2.Bind(wx.EVT_CHOICE, self.on_mezo2_changed)
 
         grid_sizer.Add(self.lbl_mezo2, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 15)
         grid_sizer.Add(self.choice_mezo2, 1, wx.EXPAND | wx.RIGHT, 15)
+
+        # 5. Második szempont feltétel értéke (alapértelmezetten letiltva)
+        self.lbl_ertek2 = wx.StaticText(self, label="Második feltétel értéke:")
+        self.lbl_ertek2.Disable()
+        self.combo_ertek2 = wx.ComboBox(self, style=wx.CB_DROPDOWN)
+        self.combo_ertek2.SetToolTip("Válasszon konkrét értéket a célzott szűréshez, vagy hagyja az összes érték szerinti megoszláson.")
+        self.combo_ertek2.Disable()
+        self.frissit_ertekek_listaja2()
+
+        grid_sizer.Add(self.lbl_ertek2, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 15)
+        grid_sizer.Add(self.combo_ertek2, 1, wx.EXPAND | wx.RIGHT, 15)
+
+        lbl_rendezes = wx.StaticText(self, label="Találatok rendezése:")
+        self.choice_rendezes = wx.Choice(self, choices=[nev for _, nev in self.rendezesi_opciok])
+        self.choice_rendezes.SetSelection(0)
+
+        grid_sizer.Add(lbl_rendezes, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 15)
+        grid_sizer.Add(self.choice_rendezes, 1, wx.EXPAND | wx.RIGHT, 15)
 
         main_sizer.Add(grid_sizer, 0, wx.EXPAND | wx.BOTTOM, 15)
 
@@ -148,11 +160,47 @@ class StatisztikaDialog(wx.Dialog):
     def on_mezo_changed(self, event):
         self.frissit_ertekek_listaja()
 
-    def frissit_ertekek_listaja(self):
-        kulcs = self.get_aktualis_kulcs()
+    def on_mezo2_changed(self, event):
+        self.frissit_ertekek_listaja2()
+
+    def get_masodik_kulcs(self):
+        if not hasattr(self, 'choice_mezo2'):
+            return None
+        sel = self.choice_mezo2.GetSelection()
+        if sel != wx.NOT_FOUND and sel < len(self.statisztikai_mezok):
+            return self.statisztikai_mezok[sel][0]
+        return None
+
+    def get_szuresi_parameterek(self):
+        """Visszaadja a szűréshez használandó paramétereket: (kulcs1, ertek1, kulcs2, ertek2).
+        
+        Ha a 2. szempont nincs bekapcsolva vagy '(Összes érték szerinti megoszlás)' van kiválasztva,
+        akkor kulcs2 és ertek2 None.
+        Ha az 1. szempontnál '(Összes érték...)' van, de a 2. szempontnál konkrét érték van,
+        akkor a 2. szempont lép elő elsődleges szűrési feltétellé.
+        """
+        kulcs1 = self.get_aktualis_kulcs()
+        ertek1 = self.combo_ertek.GetValue().strip()
+        is_osszes_1 = not ertek1 or ertek1 == "(Összes érték szerinti megoszlás)"
+
+        if not self.chk_masodik_mezo.IsChecked():
+            return kulcs1, ertek1, None, None
+
+        kulcs2 = self.get_masodik_kulcs()
+        ertek2 = self.combo_ertek2.GetValue().strip()
+        is_osszes_2 = not ertek2 or ertek2 == "(Összes érték szerinti megoszlás)"
+
+        if not is_osszes_1 and not is_osszes_2:
+            return kulcs1, ertek1, kulcs2, ertek2
+        elif not is_osszes_1 and is_osszes_2:
+            return kulcs1, ertek1, None, None
+        elif is_osszes_1 and not is_osszes_2:
+            return kulcs2, ertek2, None, None
+        else:
+            return kulcs1, ertek1, None, None
+
+    def _szerez_rendezett_ertekek(self, kulcs):
         ertek_map = {}
-    
-        # Virtuális mezőknél a meglévő 'ev' oszlop adatait kell alapul venni
         forras_kulcs = "ev" if kulcs in ["evszazad", "evtized"] else kulcs
 
         for konyv in getattr(self.db, "konyvek", []):
@@ -163,7 +211,6 @@ class StatisztikaDialog(wx.Dialog):
                 if low not in ertek_map:
                     ertek_map[low] = val
 
-        # Rendezés kiadási év / szám szerint az évszázad és évtized mezőknél
         if kulcs == "evszazad":
             romai_sorrend = ["XV.", "XVI.", "XVII.", "XVIII.", "XIX.", "XX.", "XXI."]
             def evszazad_kulcs(s):
@@ -171,40 +218,113 @@ class StatisztikaDialog(wx.Dialog):
                     if r in s:
                         return idx
                 return 999
-            rendezett_ertekek = sorted(ertek_map.values(), key=evszazad_kulcs)
+            return sorted(ertek_map.values(), key=evszazad_kulcs)
         elif kulcs == "evtized":
             def evtized_kulcs(s):
                 match = re.search(r'\d+', s)
                 return int(match.group(0)) if match else 0
-            rendezett_ertekek = sorted(ertek_map.values(), key=evtized_kulcs)
+            return sorted(ertek_map.values(), key=evtized_kulcs)
         else:
-            rendezett_ertekek = sorted(ertek_map.values(), key=lambda s: s.lower())
+            return sorted(ertek_map.values(), key=lambda s: s.lower())
 
+    def frissit_ertekek_listaja(self):
+        kulcs = self.get_aktualis_kulcs()
+        rendezett_ertekek = self._szerez_rendezett_ertekek(kulcs)
         self.combo_ertek.Clear()
         osszes_opciok = ["(Összes érték szerinti megoszlás)", "Nincs kitöltve"] + rendezett_ertekek
         self.combo_ertek.Set(osszes_opciok)
         self.combo_ertek.SetSelection(0)
 
+    def frissit_ertekek_listaja2(self):
+        kulcs = self.get_masodik_kulcs()
+        if not kulcs:
+            return
+        rendezett_ertekek = self._szerez_rendezett_ertekek(kulcs)
+        self.combo_ertek2.Clear()
+        osszes_opciok = ["(Összes érték szerinti megoszlás)", "Nincs kitöltve"] + rendezett_ertekek
+        self.combo_ertek2.Set(osszes_opciok)
+        self.combo_ertek2.SetSelection(0)
+
     def on_masodik_mezo_toggle(self, event):
         aktiv = self.chk_masodik_mezo.IsChecked()
         self.lbl_mezo2.Enable(aktiv)
         self.choice_mezo2.Enable(aktiv)
+        self.lbl_ertek2.Enable(aktiv)
+        self.combo_ertek2.Enable(aktiv)
+        if aktiv:
+            self.frissit_ertekek_listaja2()
 
     def on_szamol(self, event):
-        # Két szempont összevetése (Kereszttábla)
+        # Két szempont összevetése
         if self.chk_masodik_mezo.IsChecked():
             kulcs1 = self.get_aktualis_kulcs()
-            sel2 = self.choice_mezo2.GetSelection()
-            if sel2 == wx.NOT_FOUND:
+            kulcs2 = self.get_masodik_kulcs()
+            if not kulcs2:
                 return
-            kulcs2 = self.statisztikai_mezok[sel2][0]
 
             if kulcs1 == kulcs2:
                 wx.MessageBox("Kérjük, válasszon két különböző szempontot az összevetéshez!", "Figyelmeztetés", wx.OK | wx.ICON_WARNING, self)
                 return
 
-            keresett_szurest_ertek = self.combo_ertek.GetValue().strip()
-            szoveg = self.general_kereszttabla(kulcs1, kulcs2, keresett_szurest_ertek)
+            keresett_szurest_ertek1 = self.combo_ertek.GetValue().strip()
+            keresett_szurest_ertek2 = self.combo_ertek2.GetValue().strip()
+
+            is_osszes_1 = not keresett_szurest_ertek1 or keresett_szurest_ertek1 == "(Összes érték szerinti megoszlás)"
+            is_osszes_2 = not keresett_szurest_ertek2 or keresett_szurest_ertek2 == "(Összes érték szerinti megoszlás)"
+
+            # Ha mindkét szempontnál konkrét érték van megadva: célzott összevetés és kötetek listázása!
+            if not is_osszes_1 and not is_osszes_2:
+                osszes_konyv = getattr(self.db, "konyvek", [])
+                osszes_szam = len(osszes_konyv)
+                megjelenitett_nev1 = dict(self.statisztikai_mezok).get(kulcs1, kulcs1)
+                megjelenitett_nev2 = dict(self.statisztikai_mezok).get(kulcs2, kulcs2)
+
+                talalatok_1, _, _ = statisztikai_szures(osszes_konyv, kulcs1, keresett_szurest_ertek1)
+                talalatok_mindketto, _, _ = statisztikai_szures(
+                    osszes_konyv, kulcs1, keresett_szurest_ertek1, kulcs2, keresett_szurest_ertek2
+                )
+
+                szam_1 = len(talalatok_1)
+                szam_mindketto = len(talalatok_mindketto)
+
+                szazalek_1 = (szam_mindketto / szam_1 * 100) if szam_1 > 0 else 0
+                szazalek_osszes = (szam_mindketto / osszes_szam * 100) if osszes_szam > 0 else 0
+
+                szoveg = "ÁLLOMÁNYSTATISZTIKAI JELENTÉS – CÉLZOTT ÖSSZEVETÉS\n"
+                szoveg += "─" * 44 + "\n"
+                szoveg += f"Elsődleges szempont: {megjelenitett_nev1}\n"
+                szoveg += f"Keresett érték: '{keresett_szurest_ertek1}'\n"
+                szoveg += f"Másodlagos szempont: {megjelenitett_nev2}\n"
+                szoveg += f"Keresett érték: '{keresett_szurest_ertek2}'\n\n"
+                szoveg += f"Találatok száma: {szam_mindketto}\n"
+                szoveg += f"Arány a(z) '{keresett_szurest_ertek1}' kötetek között: {szazalek_1:.1f}% (Összesen: {szam_1} db)\n"
+                szoveg += f"Arány az állományban: {szazalek_osszes:.1f}% (Összes: {osszes_szam} db)\n\n"
+
+                if szam_mindketto > 0:
+                    rend_kulcs = self.get_kivalasztott_rendezesi_kulcs()
+
+                    def riport_rendezes(konyv):
+                        return konyv_mezo_rendezesi_kulcs(rend_kulcs, konyv.get(rend_kulcs, ""))
+
+                    talalatok_mindketto.sort(key=riport_rendezes)
+
+                    szoveg += "A talált kötetek listája:\n"
+                    for i, k in enumerate(talalatok_mindketto, 1):
+                        cim = k.get("cim", "Nincs cím")
+                        szerzo = k.get("szerzo", "")
+                        if szerzo:
+                            szoveg += f"  {i}. {szerzo}: {cim}\n"
+                        else:
+                            szoveg += f"  {i}. {cim}\n"
+                else:
+                    szoveg += "Nincs a keresési feltételeknek megfelelő találat.\n"
+
+                self.eredmeny_ctrl.SetValue(szoveg)
+                self.eredmeny_ctrl.SetFocus()
+                return
+
+            # Ha legalább az egyik "(Összes érték szerinti megoszlás)", kereszttáblás jelentés
+            szoveg = self.general_kereszttabla(kulcs1, kulcs2, keresett_szurest_ertek1, keresett_szurest_ertek2)
             self.eredmeny_ctrl.SetValue(szoveg)
             self.eredmeny_ctrl.SetFocus()
             return
@@ -329,9 +449,21 @@ class StatisztikaDialog(wx.Dialog):
     def on_bezaras_es_szures(self, event):
         sel = self.choice_mezo.GetSelection()
         keresett_ertek = self.combo_ertek.GetValue().strip()
-        if sel == wx.NOT_FOUND or not keresett_ertek or keresett_ertek == "(Összes érték szerinti megoszlás)":
-            wx.MessageBox("Kérjük, válasszon ki egy konkrét statisztikai értéket a szűréshez!", "Figyelmeztetés", wx.OK | wx.ICON_WARNING, self)
-            return
+        is_osszes_1 = (sel == wx.NOT_FOUND or not keresett_ertek or keresett_ertek == "(Összes érték szerinti megoszlás)")
+
+        if self.chk_masodik_mezo.IsChecked():
+            sel2 = self.choice_mezo2.GetSelection()
+            keresett_ertek2 = self.combo_ertek2.GetValue().strip()
+            is_osszes_2 = (sel2 == wx.NOT_FOUND or not keresett_ertek2 or keresett_ertek2 == "(Összes érték szerinti megoszlás)")
+
+            if is_osszes_1 and is_osszes_2:
+                wx.MessageBox("Kérjük, válasszon ki legalább egy konkrét statisztikai értéket a szűréshez!", "Figyelmeztetés", wx.OK | wx.ICON_WARNING, self)
+                return
+        else:
+            if is_osszes_1:
+                wx.MessageBox("Kérjük, válasszon ki egy konkrét statisztikai értéket a szűréshez!", "Figyelmeztetés", wx.OK | wx.ICON_WARNING, self)
+                return
+
         self.EndModal(wx.ID_OK)
 
     def on_pdf_export(self, event):
@@ -346,8 +478,18 @@ class StatisztikaDialog(wx.Dialog):
         kulcs = self.get_aktualis_kulcs()
         megjelenitett_nev = dict(self.statisztikai_mezok).get(kulcs, kulcs)
         keresett_ertek = self.combo_ertek.GetValue().strip()
-        
-        alap_fajlnev = f"statisztika_{megjelenitett_nev}_{keresett_ertek}" if keresett_ertek and keresett_ertek != "(Összes érték szerinti megoszlás)" else f"statisztika_{megjelenitett_nev}_teljes"
+
+        if self.chk_masodik_mezo.IsChecked():
+            kulcs2 = self.get_masodik_kulcs()
+            megjelenitett_nev2 = dict(self.statisztikai_mezok).get(kulcs2, kulcs2) if kulcs2 else ""
+            keresett_ertek2 = self.combo_ertek2.GetValue().strip()
+
+            tag1 = keresett_ertek if (keresett_ertek and keresett_ertek != "(Összes érték szerinti megoszlás)") else "teljes"
+            tag2 = keresett_ertek2 if (keresett_ertek2 and keresett_ertek2 != "(Összes érték szerinti megoszlás)") else "teljes"
+            alap_fajlnev = f"statisztika_{megjelenitett_nev}_{tag1}_{megjelenitett_nev2}_{tag2}"
+        else:
+            alap_fajlnev = f"statisztika_{megjelenitett_nev}_{keresett_ertek}" if keresett_ertek and keresett_ertek != "(Összes érték szerinti megoszlás)" else f"statisztika_{megjelenitett_nev}_teljes"
+
         biztonsagos_fajlnev = "".join([c for c in alap_fajlnev.lower().replace(" ", "_") if c.isalnum() or c in ('_', '-')]).strip('_') + ".pdf"
 
         ment_dlg = wx.FileDialog(
@@ -400,7 +542,7 @@ class StatisztikaDialog(wx.Dialog):
             getattr(self.db, "konyvek", []), kulcs, megjelenitett_nev
         )
 
-    def general_kereszttabla(self, kulcs1, kulcs2, szures_kifejezes=""):
+    def general_kereszttabla(self, kulcs1, kulcs2, szures_kifejezes="", szures_kifejezes2=""):
         """Kétdimenziós megoszlás listázása név-normalizálással és pontos szűréssel.
 
         A tényleges (GUI-mentes) számítást az utils.kereszttabla_statisztika
@@ -412,4 +554,5 @@ class StatisztikaDialog(wx.Dialog):
             kulcs1,
             kulcs2,
             szures_kifejezes,
+            szures_kifejezes2,
         )
