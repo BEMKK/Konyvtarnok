@@ -251,27 +251,44 @@ def ertek_feldolgoz(kulcs, ertek_str):
     return val
 
 
-def statisztikai_szures(teljes_adatlista, kulcs, keresett_ertek):
-    """Leszűri a könyvek listáját egy kiválasztott statisztikai mezőre és értékre.
+def statisztikai_szures(teljes_adatlista, kulcs, keresett_ertek, kulcs2=None, keresett_ertek2=None):
+    """Leszűri a könyvek listáját egy vagy két kiválasztott statisztikai mezőre és értékre.
 
     A szűrési feltételt (predikátum) egyetlen helyen, a belső predikatum()
     függvényben definiáljuk, és ugyanezt használjuk mind a leszűrt lista
-    előállítására, mind a hívónak visszaadott predikátumra - korábban ez a
-    feltétel egy ciklusban és egy külön predikatum() függvényben is,
-    egymástól függetlenül, szó szerint meg volt ismételve.
+    előállítására, mind a hívónak visszaadott predikátumra.
+    Támogatja az egy- és két szempontos szűrést is.
     """
-    is_hianyzo = keresett_ertek == "Nincs kitöltve"
-    forras_kulcs = "ev" if kulcs in ["evszazad", "evtized"] else kulcs
+    is_hianyzo1 = keresett_ertek == "Nincs kitöltve"
+    forras_kulcs1 = "ev" if kulcs in ["evszazad", "evtized"] else kulcs
+
+    has_masodik = bool(kulcs2 and keresett_ertek2 and not keresett_ertek2.startswith("("))
+    is_hianyzo2 = keresett_ertek2 == "Nincs kitöltve" if has_masodik else False
+    forras_kulcs2 = ("ev" if kulcs2 in ["evszazad", "evtized"] else kulcs2) if has_masodik else None
 
     def predikatum(konyv):
-        val = ertek_feldolgoz(kulcs, konyv.get(forras_kulcs, ""))
-        if is_hianyzo:
-            return not val
-        return val.lower() == keresett_ertek.lower()
+        val1 = ertek_feldolgoz(kulcs, konyv.get(forras_kulcs1, ""))
+        if is_hianyzo1:
+            if val1:
+                return False
+        else:
+            if not val1 or val1.lower() != keresett_ertek.lower():
+                return False
+
+        if has_masodik:
+            val2 = ertek_feldolgoz(kulcs2, konyv.get(forras_kulcs2, ""))
+            if is_hianyzo2:
+                if val2:
+                    return False
+            else:
+                if not val2 or val2.lower() != keresett_ertek2.lower():
+                    return False
+
+        return True
 
     leszurt_adatok = [konyv for konyv in teljes_adatlista if predikatum(konyv)]
 
-    return leszurt_adatok, predikatum, is_hianyzo
+    return leszurt_adatok, predikatum, is_hianyzo1
 
 
 
@@ -415,7 +432,7 @@ def egyedi_kitoltetlen_statisztika(konyvek, kulcs, megjelenitett_nev):
     return szoveg
 
 
-def kereszttabla_statisztika(konyvek, mezo_nevek, kulcs1, kulcs2, szures_kifejezes=""):
+def kereszttabla_statisztika(konyvek, mezo_nevek, kulcs1, kulcs2, szures_kifejezes="", szures_kifejezes2=""):
     """Kétdimenziós megoszlás listázása név-normalizálással és pontos szűréssel.
 
     mezo_nevek: {mezo_kulcs: megjelenitett_nev} szótár (pl. a StatisztikaDialog
@@ -426,6 +443,10 @@ def kereszttabla_statisztika(konyvek, mezo_nevek, kulcs1, kulcs2, szures_kifejez
     szuro_text = ""
     if szures_kifejezes and not szures_kifejezes.startswith("("):
         szuro_text = szures_kifejezes.lower().strip()
+
+    szuro_text2 = ""
+    if szures_kifejezes2 and not szures_kifejezes2.startswith("("):
+        szuro_text2 = szures_kifejezes2.lower().strip()
 
     matrix = defaultdict(lambda: defaultdict(int))
     megjelenített_nevek = {}
@@ -458,32 +479,55 @@ def kereszttabla_statisztika(konyvek, mezo_nevek, kulcs1, kulcs2, szures_kifejez
     szoveg += f"Elsődleges szempont: {mezo_nevek.get(kulcs1, kulcs1)}\n"
     szoveg += f"Másodlagos szempont: {mezo_nevek.get(kulcs2, kulcs2)}\n"
     if szuro_text:
-        szoveg += f"Keresett érték: '{szures_kifejezes}'\n"
+        szoveg += f"Keresett elsődleges érték: '{szures_kifejezes}'\n"
+    if szuro_text2:
+        szoveg += f"Keresett másodlagos érték: '{szures_kifejezes2}'\n"
     szoveg += "\n"
 
+    osszes_talalat_db = 0
     talalat_van = False
     for norm_r1 in sorted(matrix.keys(), key=lambda v: kereszttabla_rendezesi_kulcs(kulcs1, megjelenített_nevek[v])):
         # Pontos egyezés vizsgálata a részszöveg-keresés helyett
-        if szuro_text and norm_r1 != szuro_text:
+        if szuro_text:
+            is_match1 = (norm_r1 == szuro_text) or (szuro_text in ["nincs kitöltve", "(nincs megadva)"] and norm_r1 == "(nincs megadva)")
+            if not is_match1:
+                continue
+
+        r1_nev = megjelenített_nevek[norm_r1]
+
+        # Ha a másodlagos szempontra is szűrünk, vizsgáljuk meg az alcsoport elemeit
+        alcsoport_elemek = []
+        for norm_r2, db in sorted(matrix[norm_r1].items(), key=lambda x: kereszttabla_rendezesi_kulcs(kulcs2, megjelenített_nevek2.get(x[0], x[0]))):
+            if szuro_text2:
+                is_match2 = (norm_r2 == szuro_text2) or (szuro_text2 in ["nincs kitöltve", "(nincs megadva)"] and norm_r2 == "(nincs megadva)")
+                if not is_match2:
+                    continue
+            r2_nev = megjelenített_nevek2.get(norm_r2, norm_r2)
+            alcsoport_elemek.append((r2_nev, db))
+
+        if not alcsoport_elemek:
             continue
 
         talalat_van = True
-        r1_nev = megjelenített_nevek[norm_r1]
-        osszesen_r1 = sum(matrix[norm_r1].values())
+        csoport_osszesen = sum(db for _, db in alcsoport_elemek)
+        osszes_talalat_db += csoport_osszesen
 
         # Az elsődleges szempont aktuális értékét (r1_nev) is ki kell írni,
         # különben - főleg szűrés nélküli, teljes kereszttábla esetén, ahol
         # egymás után több csoport blokkja is megjelenik - semmi nem
         # jelezné, melyik "Találatok száma" melyik csoportra vonatkozik.
         szoveg += f"{r1_nev}\n"
-        szoveg += f"Találatok száma: {osszesen_r1}\n"
-        for norm_r2, db in sorted(matrix[norm_r1].items(), key=lambda x: kereszttabla_rendezesi_kulcs(kulcs2, megjelenített_nevek2.get(x[0], x[0]))):
-            r2_nev = megjelenített_nevek2.get(norm_r2, norm_r2)
+        szoveg += f"Találatok száma: {csoport_osszesen}\n"
+        for r2_nev, db in alcsoport_elemek:
             szoveg += f"    - {r2_nev}: {db}\n"
         szoveg += "\n"
 
+    if szuro_text2 and talalat_van:
+        szoveg += "────────────────────────────────────────────\n"
+        szoveg += f"Összesen a(z) '{szures_kifejezes2}' értékből: {osszes_talalat_db} db\n"
+
     if not talalat_van:
-        szoveg += "Nincs a keresési feltételnek megfelelő találat."
+        szoveg += "Nincs a keresési feltételnek megfelelő találat.\n"
 
     return szoveg
 
