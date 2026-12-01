@@ -4,6 +4,13 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 
 
+## [4.5.1?] - 2026-12-18
+
+- Javítva a sortörési hiba a könyvrészletek ablakban, mely a rövid leírás alatti üres sort okozta.
+- Továbbá javítottuk a hibát a Deziderátában, mely miatt a rövid leírás kulcs és érték azonos sorba került.
+
+
+
 ## [4.5.0] - 2026-12-01
 
 - A statisztikában a második szempontnál is kiválasztható a feltétel értéke, és arra az állomány leszűrhető.
