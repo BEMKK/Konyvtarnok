@@ -4,11 +4,11 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 
 
-## [4.5.1?] - 2026-12-18
+## [4.5.1?] - 2026-12-01
 
 - Javítva a sortörési hiba a könyvrészletek ablakban, mely a rövid leírás alatti üres sort okozta.
 - Továbbá javítottuk a hibát a Deziderátában, mely miatt a rövid leírás kulcs és érték azonos sorba került.
-- Javítva a Dezideráta-kezelő leírása a súgóban.
+- Javítások és kiegészítések a súgóban.
 
 
 
