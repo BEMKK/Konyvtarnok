@@ -10,6 +10,7 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 - Ugyanitt a lista rendezési opcióinak sorrendjét a felhasználói szokásokhoz igazítottuk.
 - Alt + T gyorsbillentyű a szűrés törlése gombhoz.
 - Javítva a lista rendezésének hibája statisztikából való szűrés törlése után.
+- Javítva a képernyőolvasó visszajelzés hibája frissítés letöltése közben.
 
 
 
