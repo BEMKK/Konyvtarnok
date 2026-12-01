@@ -120,14 +120,18 @@ class FrissitesFolyamatDialog(wx.Dialog):
         super().__init__(
             parent, title="Frissítés",
             style=wx.CAPTION | wx.STAY_ON_TOP,
-            size=(360, 120),
         )
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.label = wx.StaticText(self, label="Frissítés előkészítése...")
         sizer.Add(self.label, 0, wx.ALL | wx.EXPAND, 15)
         self.gauge = wx.Gauge(self, range=100, style=wx.GA_HORIZONTAL)
         sizer.Add(self.gauge, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 15)
-        self.SetSizer(sizer)
+        # Külön százalék-felirat: csak ez változik letöltés közben,
+        # így az NVDA nem ismétli a főcímet minden frissítéskor.
+        self.percent_label = wx.StaticText(self, label="")
+        sizer.Add(self.percent_label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 15)
+        sizer.SetMinSize((344, -1))
+        self.SetSizerAndFit(sizer)
         self.CentreOnParent()
         self._timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, lambda e: self.gauge.Pulse(), self._timer)
@@ -143,15 +147,17 @@ class FrissitesFolyamatDialog(wx.Dialog):
             self.label.SetLabel(szoveg)
         wx.CallAfter(_do)
 
-    def set_progress(self, szazalek, szoveg=None):
-        """Valódi százalékos állapot: leállítja a pörgetést."""
+    def set_progress(self, szazalek, szazalek_szoveg=None):
+        """Valódi százalékos állapot: leállítja a pörgetést.
+        A főcím (self.label) NEM változik, csak a külön százalék-felirat,
+        hogy az NVDA ne ismételje a teljes szöveget minden frissítéskor."""
         def _do():
             if not self:  # az ablak már megszűnt
                 return
             self._timer.Stop()
             self.gauge.SetValue(max(0, min(100, int(szazalek))))
-            if szoveg is not None:
-                self.label.SetLabel(szoveg)
+            if szazalek_szoveg is not None:
+                self.percent_label.SetLabel(szazalek_szoveg)
         wx.CallAfter(_do)
 
     def zar(self):
@@ -184,7 +190,8 @@ def perform_self_update(parent, letoltes_url, uj_verzio):
         try:
             # 1. LETÖLTÉS ideiglenes fájlba (ugyanabba a mappába, hogy az
             # átnevezés/másolás biztosan ugyanazon a köteten maradjon).
-            dlg.set_status(f"Új verzió letöltése (v{uj_verzio})...")
+            cim_szoveg = f"Új verzió letöltése (v{uj_verzio})..."
+            dlg.set_status(cim_szoveg)
             tmp_fd, tmp_path = tempfile.mkstemp(suffix=".exe.download", dir=exe_dir)
             os.close(tmp_fd)
             req = urllib.request.Request(
@@ -205,7 +212,6 @@ def perform_self_update(parent, letoltes_url, uj_verzio):
                         utolso = most
                         dlg.set_progress(
                             kesz * 100 / total,
-                            f"Új verzió letöltése (v{uj_verzio}): "
                             f"{kesz * 100 // total}%",
                         )
 
