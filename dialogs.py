@@ -151,7 +151,8 @@ class UjdonsagokDialog(wx.Dialog):
         
         ujdonsagok_lista = [
             "Javítva a sortörési hiba a könyvrészletek ablakban, mely a rövid leírás alatti üres sort okozta.",
-            "Továbbá javítottuk a hibát a Deziderátában, mely miatt a rövid leírás kulcs és érték azonos sorba került."
+            "Továbbá javítottuk a hibát a Deziderátában, mely miatt a rövid leírás kulcs és érték azonos sorba került.",
+            "Javítva a Dezideráta-kezelő leírása a súgóban."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)

@@ -8,6 +8,7 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 - Javítva a sortörési hiba a könyvrészletek ablakban, mely a rövid leírás alatti üres sort okozta.
 - Továbbá javítottuk a hibát a Deziderátában, mely miatt a rövid leírás kulcs és érték azonos sorba került.
+- Javítva a Dezideráta-kezelő leírása a súgóban.
 
 
 
