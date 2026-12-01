@@ -53,7 +53,7 @@ class KonyvReszletekDialog(wx.Dialog):
             ertek = str(self.konyv_adatok.get(kulcs, "") or "").strip()
             if ertek:
                 if kulcs == "rovid_leiras":
-                    szoveg += f"{felirat}\n{ertek}\n"
+                    szoveg += f"{felirat}\n{ertek}"
                 else:
                     szoveg += f"{felirat} {ertek}\n"
 
@@ -306,7 +306,10 @@ class DeziderataReszletekDialog(wx.Dialog):
                 continue
             ertek = str(self.item_data.get(kulcs, "") or "").strip()
             if ertek:
-                szoveg += f"{felirat} {ertek}\n"
+                if kulcs == "rovid_leiras":
+                    szoveg += f"{felirat}\n{ertek}"
+                else:
+                    szoveg += f"{felirat} {ertek}\n"
 
         return szoveg
 
