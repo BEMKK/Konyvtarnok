@@ -40,6 +40,7 @@ from menu_bar import KeresoMenuBar
 from undo_manager import (
     UndoKezelo, frissit_undo_menu, szovegmezo_visszavonas,
 )
+from oszlop_valaszto import OszlopValaszto
 
 # A Státusz oszlop sorainak háttérszíne (RGB). Ha egy tétel mindkét helyen
 # szerepel, az "Állományban" szín az erősebb jelzés.
@@ -225,7 +226,7 @@ class KonyvtarnokKeresoApp(wx.Frame):
         # Az oszlopok újraépítése UTÁN jön az alapállapot (üres lista vagy az
         # összes tétel, a beállítástól függően): a sorok az új oszlopokra épülnek.
         self._tablazat_uritese()
-        self._checkboxok_epitese()
+        self._oszloplista_epitese()
         self._tablazat_oszlopai_epitese()
         self._alapallapot_beallitasa(ujra=True)
         self.frissit_torles_gomb_allapot()
@@ -236,48 +237,35 @@ class KonyvtarnokKeresoApp(wx.Frame):
             config = load_settings()
             config["kereso_json_utvonal"] = self.json_utvonal
             save_settings(config)
-            # A most létrehozott jelölőnégyzetek is kapják meg az aktuális témát.
+            # Az újratöltött oszloplista is kapja meg az aktuális témát.
             apply_theme_from_settings(self)
             self.kereso_mezo.SetFocus()
         return True
 
-    def _checkboxok_epitese(self):
-        """(Újra)építi a keresési oszlopokat választó jelölőnégyzeteket a
-        betöltött oszlopok alapján."""
-        self.checkbox_sizer.Clear(delete_windows=True)
-        self.checkboxok = {}
-        self.cb_osszes_oszlop = None
+    def _oszloplista_epitese(self):
+        """Újratölti a keresési oszlopokat választó jelölőnégyzetes listát a
+        betöltött oszlopok alapján. A lista egyszer, az init_ui-ban jön létre
+        (a tabulátorsorrendben a Keresés gomb után), itt csak a tartalma
+        cserélődik. Adatbázis nélkül a lista rejtett, helyette tájékoztató
+        szöveg látszik."""
         if self.oszlopok:
-            # "Összes oszlop" jelölőnégyzet az oszlop-jelölőnégyzetek előtt:
-            # bejelölése minden oszlopot kijelöl, a pipa kivétele pedig
-            # mindegyikből kiveszi a pipát.
-            self.cb_osszes_oszlop = wx.CheckBox(self.panel, label="Összes &oszlop")
-            self.cb_osszes_oszlop.SetValue(True)
-            self.cb_osszes_oszlop.Bind(wx.EVT_CHECKBOX, self.on_osszes_oszlop)
-            self.checkbox_sizer.Add(self.cb_osszes_oszlop, flag=wx.RIGHT, border=10)
-
-            for oszlop in self.oszlopok:
-                cb = wx.CheckBox(self.panel, label=str(oszlop))
-                cb.SetValue(True)
-                cb.Bind(wx.EVT_CHECKBOX, self.on_oszlop_checkbox)
-                self.checkbox_sizer.Add(cb, flag=wx.RIGHT, border=10)
-                self.checkboxok[oszlop] = cb
-
-            # Tabulátorsorrend: a jelölőnégyzetek a keresőmező és a két gomb
-            # UTÁN jönnek (vizuálisan változatlanul a helyükön maradnak). Új
-            # adatbázis betöltésekor a jelölőnégyzetek újraépülnek, és
-            # létrehozási sorrendjük szerint a táblázat és a gombsor mögé
-            # kerülnének, ezért itt kifejezetten visszahelyezzük őket.
-            elozo = self.btn_kereses
-            for cb in [self.cb_osszes_oszlop, *self.checkboxok.values()]:
-                cb.MoveAfterInTabOrder(elozo)
-                elozo = cb
-        else:
-            nincs_adat = wx.StaticText(
-                self.panel,
-                label="Nincs megnyitott adatbázis (Fájl > Adatbázis megnyitása, Ctrl+O).",
+            self.oszlop_lista.feltoltes(
+                [(oszlop, str(oszlop)) for oszlop in self.oszlopok]
             )
-            self.checkbox_sizer.Add(nincs_adat)
+            # Régi wxPythonnál (jelölőnégyzetes lista nélkül) minden oszlopban
+            # keresünk, ezért a lista és a címkéje rejtve marad.
+            lista_latszik = self.oszlop_lista.tamogatott
+            self.opciok_szoveg.SetLabel("Keresés ezekben az &oszlopokban:")
+            self.opciok_szoveg.Show(lista_latszik)
+            self.oszlop_lista.Show(lista_latszik)
+            self.nincs_adat_szoveg.Hide()
+        else:
+            self.oszlop_lista.feltoltes([])
+            # Gyorsbillentyű nélküli címke: nincs lista, amire az Alt+O vinne.
+            self.opciok_szoveg.SetLabel("Keresés ezekben az oszlopokban:")
+            self.opciok_szoveg.Show()
+            self.oszlop_lista.Hide()
+            self.nincs_adat_szoveg.Show()
 
     def _tablazat_oszlopai_epitese(self):
         """(Újra)építi a találati táblázat oszlopait a betöltött oszlopok alapján."""
@@ -656,8 +644,8 @@ class KonyvtarnokKeresoApp(wx.Frame):
         # A vezérlők LÉTREHOZÁSI sorrendje egyben a tabulátorsorrend is (a
         # vizuális elrendezést a sizerek adják, az nem függ tőle), a
         # KeresoDialog (kereso.py) sorrendjével egyezően: Csak teljes szó ->
-        # keresőmező -> Keresés törlése -> Keresés -> oszlopok jelölőnégyzetei
-        # (lásd _checkboxok_epitese). A "Csak teljes szó" a címke ELŐTT jön
+        # keresőmező -> Keresés törlése -> Keresés -> oszlopválasztó lista
+        # (lásd _oszloplista_epitese). A "Csak teljes szó" a címke ELŐTT jön
         # létre, mert a címke Alt-gyorsbillentyűje a nála közvetlenül
         # következő vezérlőre visz, ennek a keresőmezőnek kell lennie.
         # "Csak teljes szó": a keresett szavak egész szóként egyezzenek (ne
@@ -695,17 +683,24 @@ class KonyvtarnokKeresoApp(wx.Frame):
 
         fő_sizer.Add(kereso_sizer, flag=wx.EXPAND | wx.ALL, border=10)
 
-        # --- Checkboxok az oszlopokhoz ---
-        opciok_szoveg = wx.StaticText(
-            self.panel, label="Keresés ezekben az oszlopokban:"
+        # --- Oszlopválasztó lista ---
+        # A címke közvetlenül a lista előtt jön létre: az Alt+O a listára visz,
+        # a képernyőolvasó pedig a címkét olvassa fel a lista nevének. Az első
+        # sor az "Összes oszlop" (lásd oszlop_valaszto.py).
+        self.opciok_szoveg = wx.StaticText(
+            self.panel, label="Keresés ezekben az &oszlopokban:"
         )
-        fő_sizer.Add(opciok_szoveg, flag=wx.LEFT | wx.RIGHT, border=10)
+        fő_sizer.Add(self.opciok_szoveg, flag=wx.LEFT | wx.RIGHT, border=10)
 
-        self.checkboxok = {}
-        self.cb_osszes_oszlop = None
-        self.checkbox_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        self._checkboxok_epitese()
-        fő_sizer.Add(self.checkbox_sizer, flag=wx.ALL, border=10)
+        self.oszlop_lista = OszlopValaszto(self.panel)
+        fő_sizer.Add(self.oszlop_lista, flag=wx.ALL, border=10)
+
+        self.nincs_adat_szoveg = wx.StaticText(
+            self.panel,
+            label="Nincs megnyitott adatbázis (Fájl > Adatbázis megnyitása, Ctrl+O).",
+        )
+        fő_sizer.Add(self.nincs_adat_szoveg, flag=wx.ALL, border=10)
+        self._oszloplista_epitese()
 
         # --- Eredmény lista (wx.ListCtrl táblázat) ---
         # A vezérlők létrehozási sorrendje (Z-sorrend) határozza meg, hogy a
@@ -789,22 +784,6 @@ class KonyvtarnokKeresoApp(wx.Frame):
         # így elkerülhető, hogy az ablak egy pillanatra a világos
         # alapértelmezett témával villanjon fel, mielőtt a beállított téma
         # (pl. sötét/pasztell) alkalmazásra kerülne.
-
-    def on_osszes_oszlop(self, event):
-        """Az "Összes oszlop" jelölőnégyzet: minden oszlop-jelölőnégyzetet
-        a saját állapotára állítja (bejelölve mind be, pipa nélkül mind ki)."""
-        ertek = self.cb_osszes_oszlop.GetValue()
-        for cb in self.checkboxok.values():
-            cb.SetValue(ertek)
-
-    def on_oszlop_checkbox(self, event):
-        """Egy oszlop-jelölőnégyzet változásakor az "Összes oszlop" jelölőnégyzet
-        követi az állapotot: csak akkor van bejelölve, ha minden oszlop be van."""
-        if self.cb_osszes_oszlop is not None:
-            self.cb_osszes_oszlop.SetValue(
-                all(cb.GetValue() for cb in self.checkboxok.values())
-            )
-        event.Skip()
 
     def menu_esemenyek_bekotese(self, menusor):
         """A menüsor elemeinek bekötése. A gyorsbillentyűket (Ctrl+C,
@@ -1091,9 +1070,7 @@ class KonyvtarnokKeresoApp(wx.Frame):
             )
             return
 
-        kijelolt_oszlopok = [
-            oszlop for oszlop, cb in self.checkboxok.items() if cb.GetValue()
-        ]
+        kijelolt_oszlopok = self.oszlop_lista.kijeloltek()
 
         if not kijelolt_oszlopok:
             wx.MessageBox(
@@ -1101,6 +1078,7 @@ class KonyvtarnokKeresoApp(wx.Frame):
                 "Nincs kijelölve oszlop",
                 wx.OK | wx.ICON_INFORMATION,
             )
+            self.oszlop_lista.SetFocus()
             return
 
         # Szűrés tisztán Python listával (Pandas DataFrame helyett).

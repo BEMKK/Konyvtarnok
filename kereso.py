@@ -8,6 +8,7 @@ from data_manager import (
 from deziderata import DATA_FILE as DEZIDERATA_DATA_FILE
 from konyvdialogs import KonyvReszletekDialog, DeziderataReszletekDialog
 from utils import masolas_vagolapra_szoveg
+from oszlop_valaszto import OszlopValaszto
 
 # Kereshető oszlopok: (belső kulcs, megjelenített név). A kulcsok a kanonikus
 # mezőnevek (cim, szerzo, kiado, hely, ev); a "Forrás" oszlop nem kereshető.
@@ -29,9 +30,9 @@ class KeresoDialog(wx.Dialog):
 
     Tabulátorsorrend (a vezérlők létrehozási sorrendje határozza meg):
     Keresés helye, Csak teljes szó, Keresett kifejezés, Keresés törlése,
-    Keresés, Összes oszlop, az egyes oszlopok jelölőnégyzetei (Cím,
-    Összeállító, Kiadó, Kiadás helye, Kiadás éve), Találati lista, Részletek,
-    Törlés, Bezárás.
+    Keresés, Oszlopválasztó lista (egyetlen megálló: Összes oszlop, Cím,
+    Összeállító, Kiadó, Kiadás helye, Kiadás éve jelölőnégyzetes sorai),
+    Találati lista, Részletek, Törlés, Bezárás.
     A találati listában a Delete billentyű és a Törlés gomb a kijelölt tételt
     (megerősítés után) törli az állományból, illetve a deziderátából.
     A kezdőfókusz a Keresett kifejezés mezőn van.
@@ -86,19 +87,19 @@ class KeresoDialog(wx.Dialog):
         self.btn_kereses.SetDefault()
         self.btn_kereses.Bind(wx.EVT_BUTTON, self.on_kereses)
 
-        # 6. Keresési oszlopok: "Összes oszlop" + oszloponkénti jelölőnégyzetek
-        # (ugyanúgy, mint a KönyvTárnok-keresőben)
-        self.label_oszlopok = wx.StaticText(self, label="Keresés ezekben az oszlopokban:")
-        self.cb_osszes_oszlop = wx.CheckBox(self, label="Összes &oszlop")
-        self.cb_osszes_oszlop.SetValue(True)
-        self.cb_osszes_oszlop.Bind(wx.EVT_CHECKBOX, self.on_osszes_oszlop)
-
-        self.oszlop_checkboxok = {}
-        for kulcs, nev in KERESHETO_OSZLOPOK:
-            cb = wx.CheckBox(self, label=nev)
-            cb.SetValue(True)
-            cb.Bind(wx.EVT_CHECKBOX, self.on_oszlop_checkbox)
-            self.oszlop_checkboxok[kulcs] = cb
+        # 6. Keresési oszlopok: natív jelölőnégyzetes lista, első sora az
+        # "Összes oszlop" (lásd oszlop_valaszto.py). A címke közvetlenül a
+        # lista előtt jön létre (Alt+O a listára visz).
+        self.label_oszlopok = wx.StaticText(
+            self, label="Keresés ezekben az &oszlopokban:"
+        )
+        self.oszlop_lista = OszlopValaszto(self)
+        self.oszlop_lista.feltoltes(KERESHETO_OSZLOPOK)
+        if not self.oszlop_lista.tamogatott:
+            # Régi wxPython: nincs jelölőnégyzetes lista, ilyenkor minden
+            # oszlopban keresünk (lásd OszlopValaszto.kijeloltek).
+            self.label_oszlopok.Hide()
+            self.oszlop_lista.Hide()
 
         # 7. Találati lista (felirat + táblázat)
         self.eredmeny_szoveg = wx.StaticText(self, label="Ta&lálatok:")
@@ -150,13 +151,9 @@ class KeresoDialog(wx.Dialog):
         input_sizer.Add(self.btn_kereses, 0)
         main_sizer.Add(input_sizer, 0, wx.EXPAND | wx.ALL, 10)
 
-        # Oszlopválasztó sor (WrapSizer: keskeny ablaknál új sorba tör)
+        # Oszlopválasztó lista (fix szélességű, balra igazított)
         main_sizer.Add(self.label_oszlopok, 0, wx.LEFT | wx.RIGHT, 10)
-        oszlop_sizer = wx.WrapSizer(wx.HORIZONTAL)
-        oszlop_sizer.Add(self.cb_osszes_oszlop, 0, wx.RIGHT | wx.TOP | wx.BOTTOM, 10)
-        for cb in self.oszlop_checkboxok.values():
-            oszlop_sizer.Add(cb, 0, wx.RIGHT | wx.TOP | wx.BOTTOM, 10)
-        main_sizer.Add(oszlop_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        main_sizer.Add(self.oszlop_lista, 0, wx.ALL, 10)
 
         # Találati lista
         main_sizer.Add(self.eredmeny_szoveg, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
@@ -174,7 +171,7 @@ class KeresoDialog(wx.Dialog):
         # Téma alkalmazása
         apply_theme_from_settings(self)
 
-        self.SetMinSize((650, 420))
+        self.SetMinSize((650, 500))
         self.SetSizer(main_sizer)
         self.Layout()
         self.CentreOnParent()
@@ -379,24 +376,11 @@ class KeresoDialog(wx.Dialog):
     # OSZLOPVÁLASZTÓ
     # =========================================================================
 
-    def on_osszes_oszlop(self, event):
-        """Az „Összes oszlop” jelölőnégyzet: minden oszlop-jelölőnégyzetet
-        a saját állapotára állít (bejelölve mind be, pipa nélkül mind ki)."""
-        ertek = self.cb_osszes_oszlop.GetValue()
-        for cb in self.oszlop_checkboxok.values():
-            cb.SetValue(ertek)
-
-    def on_oszlop_checkbox(self, event):
-        """Egy oszlop változásakor az „Összes oszlop” követi az állapotot:
-        csak akkor van bejelölve, ha minden oszlop be van jelölve."""
-        self.cb_osszes_oszlop.SetValue(
-            all(cb.GetValue() for cb in self.oszlop_checkboxok.values())
-        )
-        event.Skip()
-
     def _kijelolt_oszlopok(self):
-        """A bejelölt oszlopok kulcsai (a KERESHETO_OSZLOPOK sorrendjében)."""
-        return [k for k, cb in self.oszlop_checkboxok.items() if cb.GetValue()]
+        """A bejelölt oszlopok kulcsai (a KERESHETO_OSZLOPOK sorrendjében).
+        Az "Összes oszlop" sor és az oszlopok szinkronját az OszlopValaszto
+        kezeli."""
+        return self.oszlop_lista.kijeloltek()
 
     # =========================================================================
     # KERESÉS ÉS VEZÉRLÉS
@@ -434,7 +418,7 @@ class KeresoDialog(wx.Dialog):
                 wx.OK | wx.ICON_INFORMATION,
                 parent=self,
             )
-            self.cb_osszes_oszlop.SetFocus()
+            self.oszlop_lista.SetFocus()
             return
 
         # A keresés kizárólag a bejelölt oszlopokban fut (az "Összes oszlop"
