@@ -1,6 +1,6 @@
 # KönyvTárnok
 
-> **Verzió:** 4.5.1
+> **Verzió:** 4.6.0
 
 > **Támogatott operációs rendszer:** Windows 10 és 11 (64 bit)
 
@@ -80,6 +80,7 @@ python main.py
 ├─ utils.py                # Rendezési és állománystatisztikai segédfügvények
 ├─ undo_manager.py                # Visszavonás és ismétlés funkció kezelése
 ├─ oszlop_szelesseg.py        # Segédmodul az oszlopszélességek számításához
+├─ oszlop_valaszto.py         # Segédmodul a keresőablakok oszlopainak listájához
 ├─ ikon.ico                    # Alkalmazásikon
 ├─ Enekeskonyvek_adatai.json   # Példa JSON adatbázis a KönyvTárnok keresőhöz (megnyitható a Fájl > Adatbázis megnyitása menüponttal)
 ├─ Futtatas.bat                # Indító script

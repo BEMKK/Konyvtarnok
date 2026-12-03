@@ -4,6 +4,15 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 
 
+## [4.6.0] - 2026-12-04
+
+- Javítva az állománystatisztika rendezési hibája Bekerülés és kiadás éve szempont, összes érték szerinti megoszlás esetén.
+- Ugyanezen szempontoknál hozzáadva a darabszám szerinti növekvő-csökkenő rendezési lehetőség,
+- A találatok rendezésének kiválasztása tiltásra kerül azoknál a szűrési szempontoknál, amelyeknél nem releváns.
+- A Keresés a gyűjteményekben dialogban és a KönyvTárnok keresőben az oszlopválasztók mostantól egyetlen, függőleges listában vannak.
+
+
+
 ## [4.5.1?] - 2026-12-01
 
 - Javítva a sortörési hiba a könyvrészletek ablakban, mely a rövid leírás alatti üres sort okozta.

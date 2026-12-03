@@ -150,9 +150,10 @@ class UjdonsagokDialog(wx.Dialog):
         main_sizer.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 15)
         
         ujdonsagok_lista = [
-            "Javítva a sortörési hiba a könyvrészletek ablakban, mely a rövid leírás alatti üres sort okozta.",
-            "Továbbá javítottuk a hibát a Deziderátában, mely miatt a rövid leírás kulcs és érték azonos sorba került.",
-            "Javítások és kiegészítések a súgóban."
+            "Javítva az állománystatisztika rendezési hibája Bekerülés és kiadás éve szempont, összes érték szerinti megoszlás esetén.",
+            "Ugyanezen szempontoknál hozzáadva a darabszám szerinti növekvő-csökkenő rendezési lehetőség,",
+            "A találatok rendezésének kiválasztása tiltásra kerül azoknál a szűrési szempontoknál, amelyeknél nem releváns.",
+            "A Keresés a gyűjteményekben dialogban és a KönyvTárnok keresőben az oszlopválasztók mostantól egyetlen, függőleges listában vannak."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)
