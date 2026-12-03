@@ -7,6 +7,7 @@ from config_manager import load_settings, save_settings
 from utils import (
     ertek_feldolgoz,
     egyedi_kitoltetlen_statisztika,
+    kereszttabla_rendezesi_kulcs,
     kereszttabla_statisztika,
     konyv_mezo_rendezesi_kulcs,
     statisztikai_szures,
@@ -37,11 +38,21 @@ class StatisztikaDialog(wx.Dialog):
             ("status", "Példány státusza"),
         ]
 
-        self.rendezesi_opciok = [
+        # A "Találatok rendezése" választó tartalma a jelentés típusától függ:
+        # konkrét értéknél a kötetlista rendezése, összes érték szerinti
+        # megoszlásnál a megoszlás sorrendje választható.
+        self.lista_rendezesi_opciok = [
             ("szempont", "Szűrési szempont szerint"),
             ("cim", "Cím szerint"),
-            ("aktualis", "Aktuális rendezés szerint")
+            ("aktualis", "Aktuális rendezés szerint"),
         ]
+        self.megoszlas_rendezesi_opciok = [
+            ("szempont", "Szűrési szempont szerint"),
+            ("db_novekvo", "Darabszám szerint növekvő"),
+            ("db_csokkeno", "Darabszám szerint csökkenő"),
+        ]
+        self.aktualis_rendezesi_opciok = self.lista_rendezesi_opciok
+        self._aktualis_rendezesi_mod = None
 
         self.init_ui()
         self.CentreOnParent()
@@ -102,11 +113,15 @@ class StatisztikaDialog(wx.Dialog):
         self.combo_ertek2.Disable()
         self.frissit_ertekek_listaja2()
 
+        for combo in (self.combo_ertek, self.combo_ertek2):
+            combo.Bind(wx.EVT_COMBOBOX, self.on_ertek_valtozott)
+            combo.Bind(wx.EVT_TEXT, self.on_ertek_valtozott)
+
         grid_sizer.Add(self.lbl_ertek2, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 15)
         grid_sizer.Add(self.combo_ertek2, 1, wx.EXPAND | wx.RIGHT, 15)
 
         lbl_rendezes = wx.StaticText(self, label="Találatok rendezése:")
-        self.choice_rendezes = wx.Choice(self, choices=[nev for _, nev in self.rendezesi_opciok])
+        self.choice_rendezes = wx.Choice(self, choices=[nev for _, nev in self.lista_rendezesi_opciok])
         self.choice_rendezes.SetSelection(0)
 
         grid_sizer.Add(lbl_rendezes, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 15)
@@ -148,8 +163,68 @@ class StatisztikaDialog(wx.Dialog):
 
         self.SetSizer(main_sizer)
 
+        self.frissit_rendezesi_opciok()
+
         # Téma alkalmazása
         apply_theme_from_settings(self)
+
+    OSSZES_ERTEK = "(Összes érték szerinti megoszlás)"
+
+    def on_ertek_valtozott(self, event):
+        self.frissit_rendezesi_opciok()
+        event.Skip()
+
+    def _rendezes_mod(self):
+        """A jelentés típusa: 'megoszlas' | 'lista' | 'kereszttabla' | 'nincs'."""
+        ertek1 = self.combo_ertek.GetValue().strip()
+        osszes1 = not ertek1 or ertek1 == self.OSSZES_ERTEK
+
+        if not self.chk_masodik_mezo.IsChecked():
+            if osszes1:
+                return "megoszlas"
+            if ertek1 == "Nincs kitöltve":
+                return "nincs"
+            return "lista"
+
+        ertek2 = self.combo_ertek2.GetValue().strip()
+        osszes2 = not ertek2 or ertek2 == self.OSSZES_ERTEK
+        if not osszes1 and not osszes2:
+            return "lista"
+        return "kereszttabla"
+
+    def frissit_rendezesi_opciok(self):
+        """A rendezés választó tartalmát és engedélyezettségét a jelentés típusához igazítja."""
+        if not hasattr(self, "choice_rendezes"):
+            return
+        mod = self._rendezes_mod()
+        if mod == self._aktualis_rendezesi_mod:
+            return  # nincs teendő (gépelés közben se ugráljon a kijelölés)
+
+        regi_id = self.get_kivalasztott_rendezesi_azonosito()
+
+        opciok = self.megoszlas_rendezesi_opciok if mod == "megoszlas" else self.lista_rendezesi_opciok
+        if opciok is not self.aktualis_rendezesi_opciok:
+            self.aktualis_rendezesi_opciok = opciok
+            self.choice_rendezes.Set([nev for _, nev in opciok])
+            azonositok = [az for az, _ in opciok]
+            self.choice_rendezes.SetSelection(azonositok.index(regi_id) if regi_id in azonositok else 0)
+
+        aktiv = mod in ("megoszlas", "lista")
+        self.choice_rendezes.Enable(aktiv)
+        if aktiv:
+            self.choice_rendezes.UnsetToolTip()
+        else:
+            self.choice_rendezes.SetToolTip(
+                "Ennél a jelentéstípusnál a sorrend rögzített, a rendezés nem választható."
+            )
+        self._aktualis_rendezesi_mod = mod
+
+    def get_kivalasztott_rendezesi_azonosito(self):
+        """A rendezés választó aktuális elemének azonosítója."""
+        sel = self.choice_rendezes.GetSelection()
+        if sel != wx.NOT_FOUND and sel < len(self.aktualis_rendezesi_opciok):
+            return self.aktualis_rendezesi_opciok[sel][0]
+        return "szempont"
 
     def get_aktualis_kulcs(self):
         sel = self.choice_mezo.GetSelection()
@@ -234,6 +309,7 @@ class StatisztikaDialog(wx.Dialog):
         osszes_opciok = ["(Összes érték szerinti megoszlás)", "Nincs kitöltve"] + rendezett_ertekek
         self.combo_ertek.Set(osszes_opciok)
         self.combo_ertek.SetSelection(0)
+        self.frissit_rendezesi_opciok()
 
     def frissit_ertekek_listaja2(self):
         kulcs = self.get_masodik_kulcs()
@@ -244,6 +320,7 @@ class StatisztikaDialog(wx.Dialog):
         osszes_opciok = ["(Összes érték szerinti megoszlás)", "Nincs kitöltve"] + rendezett_ertekek
         self.combo_ertek2.Set(osszes_opciok)
         self.combo_ertek2.SetSelection(0)
+        self.frissit_rendezesi_opciok()
 
     def on_masodik_mezo_toggle(self, event):
         aktiv = self.chk_masodik_mezo.IsChecked()
@@ -253,8 +330,10 @@ class StatisztikaDialog(wx.Dialog):
         self.combo_ertek2.Enable(aktiv)
         if aktiv:
             self.frissit_ertekek_listaja2()
+        self.frissit_rendezesi_opciok()
 
     def on_szamol(self, event):
+        self.frissit_rendezesi_opciok()
         # Két szempont összevetése
         if self.chk_masodik_mezo.IsChecked():
             kulcs1 = self.get_aktualis_kulcs()
@@ -363,11 +442,13 @@ class StatisztikaDialog(wx.Dialog):
                 else:
                     ures_db += 1
 
-            if kulcs == "evszazad":
-                def megoszlas_kulcs(item):
+            def szempont_sorrend(item):
+                """Az érték természetes sorrendje (időrend, számsorrend, ábécé)."""
+                nev = megoszlas_nev[item[0]]
+                if kulcs == "evszazad":
                     # Római számmal kezdődő évszázad-felirat kronologikus sorrendje
                     romai_ertekek = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
-                    m = re.match(r"\s*([IVXLC]+)", megoszlas_nev[item[0]].upper())
+                    m = re.match(r"\s*([IVXLC]+)", nev.upper())
                     if not m:
                         return 9999
                     ossz, elozo = 0, 0
@@ -376,14 +457,22 @@ class StatisztikaDialog(wx.Dialog):
                         ossz += ertek if ertek >= elozo else -ertek
                         elozo = max(elozo, ertek)
                     return ossz
-                rendezett_megoszlas = sorted(megoszlas.items(), key=megoszlas_kulcs)
-            elif kulcs == "evtized":
-                def megoszlas_kulcs(item):
-                    m = re.search(r"\d+", megoszlas_nev[item[0]])
+                if kulcs == "evtized":
+                    m = re.search(r"\d+", nev)
                     return int(m.group(0)) if m else 0
-                rendezett_megoszlas = sorted(megoszlas.items(), key=megoszlas_kulcs)
+                return kereszttabla_rendezesi_kulcs(kulcs, nev)
+
+            rend = self.get_kivalasztott_rendezesi_azonosito()
+            if rend == "db_csokkeno":
+                rendezett_megoszlas = sorted(
+                    megoszlas.items(), key=lambda it: (-it[1], szempont_sorrend(it))
+                )
+            elif rend == "db_novekvo":
+                rendezett_megoszlas = sorted(
+                    megoszlas.items(), key=lambda it: (it[1], szempont_sorrend(it))
+                )
             else:
-                rendezett_megoszlas = sorted(megoszlas.items(), key=lambda item: item[1], reverse=True)
+                rendezett_megoszlas = sorted(megoszlas.items(), key=szempont_sorrend)
 
             for low_val, count in rendezett_megoszlas:
                 szazalek = (count / osszes_szam * 100) if osszes_szam > 0 else 0
@@ -518,19 +607,18 @@ class StatisztikaDialog(wx.Dialog):
         return ertek_feldolgoz(kulcs, ertek_str)
 
     def get_kivalasztott_rendezesi_kulcs(self):
-        """Visszaadja a kiválasztott rendezési kulcsot."""
-        sel = self.choice_rendezes.GetSelection()
-        if sel != wx.NOT_FOUND and sel < len(self.rendezesi_opciok):
-            valasztott = self.rendezesi_opciok[sel][0]
-            if valasztott == "aktualis":
-                return self.meglevo_rendezes
-            elif valasztott == "szempont":
-                szempont = self.get_aktualis_kulcs()
-                # Ha a szűrési szempont évtized vagy évszázad, a kiadási év ("ev") szerint rendez
-                if szempont in ["evszazad", "evtized"]:
-                    return "ev"
-                return szempont
-            return valasztott
+        """Visszaadja a kötetlista rendezési mezőkulcsát a kiválasztott opció szerint."""
+        valasztott = self.get_kivalasztott_rendezesi_azonosito()
+        if valasztott == "aktualis":
+            return self.meglevo_rendezes
+        if valasztott == "szempont":
+            szempont = self.get_aktualis_kulcs()
+            # Ha a szűrési szempont évtized vagy évszázad, a kiadási év ("ev") szerint rendez
+            if szempont in ("evszazad", "evtized"):
+                return "ev"
+            return szempont
+        if valasztott == "cim":
+            return "cim"
         return "cim"
 
     def general_egyedi_kitoltetlen_statisztika(self, kulcs, megjelenitett_nev):
