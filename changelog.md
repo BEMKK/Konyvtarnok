@@ -4,6 +4,15 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 
 
+## [4.6.1] - 2026-12-05
+
+- Javítva a szűrt lista hibája a megjelenített oszlopok módosítása esetén.
+- Javítva a szűrt lista JSON import utáni hibája.
+- Javítva egy ritka hiba, mely a beállításokból indított frissítésellenőrzéskor jelentkezett, ha a beállítások ablakot a dialog megjelenése előtt bezárták.
+- Frissítés és javítások a súgóban.
+
+
+
 ## [4.6.0] - 2026-12-04
 
 - Javítva az állománystatisztika rendezési hibája Bekerülés és kiadás éve szempont, összes érték szerinti megoszlás esetén.

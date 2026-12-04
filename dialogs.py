@@ -150,10 +150,10 @@ class UjdonsagokDialog(wx.Dialog):
         main_sizer.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 15)
         
         ujdonsagok_lista = [
-            "Javítva az állománystatisztika rendezési hibája Bekerülés és kiadás éve szempont, összes érték szerinti megoszlás esetén.",
-            "Ugyanezen szempontoknál hozzáadva a darabszám szerinti növekvő-csökkenő rendezési lehetőség,",
-            "A találatok rendezésének kiválasztása tiltásra kerül azoknál a szűrési szempontoknál, amelyeknél nem releváns.",
-            "A Keresés a gyűjteményekben dialogban és a KönyvTárnok keresőben az oszlopválasztók mostantól egyetlen, függőleges listában vannak."
+            "Javítva a szűrt lista hibája a megjelenített oszlopok módosítása esetén.",
+            "Javítva a szűrt lista JSON import utáni hibája.",
+            "Javítva egy ritka hiba, mely a beállításokból indított frissítésellenőrzéskor jelentkezett, ha a beállítások ablakot a dialog megjelenése előtt bezárták.",
+            "Frissítés és javítások a súgóban."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)
