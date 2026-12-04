@@ -150,10 +150,13 @@ class KonyvListaCtrl(wx.ListCtrl):
                 zip(kulcsok, self._celszelessegek(kulcsok))):
             self.InsertColumn(idx, self.OSZLOP_DEFINICIOK[kulcs][0], width=szelesseg)
 
-    def SetAktivOszlopok(self, aktiv_oszlopok):
+    def SetAktivOszlopok(self, aktiv_oszlopok, adatok=None):
+        """A látható oszlopok cseréje. Az `adatok` megadásakor (pl. aktív
+        szűrésnél a szűrt lista) a lista ezekkel töltődik újra; enélkül a
+        teljes adatbázissal, ami aktív szűrést tévesen feloldana."""
         self.aktiv_oszlopok = aktiv_oszlopok
         self.InitOszlopok()
-        self.FeltoltLista()
+        self.FeltoltLista(adatok)
 
     def GetKijeloltIndexek(self):
         return osszes_kijelolt_index(self)

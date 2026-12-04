@@ -676,6 +676,24 @@ class Konyvtarnok(wx.Frame):
         self.FrissitStatusBar()
         return lathato_uj_konyvek
 
+    def _kiegeszites_utani_frissites(self, ujraepites_kell):
+        """Meglévő könyvek hiányzó mezőinek pótlása (JSON import) után a nézet
+        frissítése: aktív szűrésnél a szűrés újraszámolása (a már kitöltött
+        könyvek kikerülhetnek egy "Nincs kitöltve" szűrésből), egyetlen
+        újraépítéssel, a fókusz/kijelölés/görgetés megőrzésével.
+
+        ujraepites_kell: szűrés nélkül csak akkor építi újra a listát, ha ezt
+        előbb még nem tette meg az új könyvek utáni frissítés."""
+        with self._lista_helyzet_megtartasa():
+            if self.aktiv_szurt_lista is not None:
+                self._szurt_lista_ujraszamolasa()
+                self.lista.FeltoltLista(self.aktiv_szurt_lista)
+            elif ujraepites_kell:
+                self.lista.FeltoltLista()
+        if self.aktiv_szurt_lista is not None:
+            self._frissit_szuro_cimke_darabszamot(len(self.aktiv_szurt_lista))
+        self.FrissitStatusBar()
+
     def _fokusz_az_uj_konyvekre(self, uj_konyvek):
         """A főlistában az új könyvek kijelölése, az első (a lista szerinti
         sorrendben) fókuszba és a látható tartományba hozása. Az ablak-
@@ -914,6 +932,8 @@ class Konyvtarnok(wx.Frame):
                 self,
             )
             self._uj_konyvek_utani_frissites(uj_konyv_objektumok)
+            if kiegeszitve > 0:
+                self._kiegeszites_utani_frissites(not uj_konyv_objektumok)
             return
         except Exception as e:
             logging.error(f"Hiba történt az importálás közben: {e}", exc_info=True)
@@ -922,13 +942,11 @@ class Konyvtarnok(wx.Frame):
 
         lathato_uj_konyvek = self._uj_konyvek_utani_frissites(uj_konyv_objektumok)
 
-        # Ha csak módosítás történt (nem volt új könyv), a nézetet akkor is frissíteni kell
-        if kiegeszitve > 0 and not uj_konyv_objektumok:
-            if self.aktiv_szurt_lista is None:
-                self.lista.FeltoltLista()
-            else:
-                self.lista.FeltoltLista(self.aktiv_szurt_lista)
-            self.FrissitStatusBar()
+        # A kiegészített könyvek értékei megváltoztak: az aktív szűrést újra ki
+        # kell értékelni, a nézetet pedig a lista helyzetének megőrzésével
+        # egyszer kell frissíteni.
+        if kiegeszitve > 0:
+            self._kiegeszites_utani_frissites(not uj_konyv_objektumok)
 
         uzenet_sorok = ["Importálás befejeződött!\n"]
         if hozzaadva > 0:
@@ -1123,7 +1141,9 @@ class Konyvtarnok(wx.Frame):
 
             if oszlop_valtozott:
                 with self._lista_helyzet_megtartasa():
-                    self.lista.SetAktivOszlopok(uj_oszlopok)
+                    # Aktív szűrésnél a szűrt listával töltjük újra, különben
+                    # a lista visszaugrana a teljes, szűretlen adatbázisra.
+                    self.lista.SetAktivOszlopok(uj_oszlopok, self.aktiv_szurt_lista)
 
             config["lathato_oszlopok"] = uj_oszlopok
             config["deziderata_lathato_oszlopok"] = uj_dez_oszlopok

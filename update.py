@@ -111,6 +111,35 @@ def get_exe_asset_url(release_data):
     return None
 
 
+def _elo_szulo(parent):
+    """A megadott szülő, ha még létezik; ha a háttérszál eredményének
+    megjelenítésekor már megsemmisült (pl. közben bezárt Beállítások-ablak),
+    az alkalmazás főablaka, különben None. Mindig a megjelenítés pillanatában
+    kell hívni, nem a szál indításakor."""
+    if parent is not None and parent:
+        return parent
+    app = wx.GetApp()
+    top = app.GetTopWindow() if app else None
+    return top if top else None
+
+
+def _foablak(parent):
+    """Az alkalmazás főablaka (a frissítés-ablak és az önfrissítés szülője).
+    Nem a hívó dialógus: az a folyamat alatt megszűnhet, és a siker utáni
+    bezárásnak a teljes programot kell érintenie."""
+    app = wx.GetApp()
+    top = app.GetTopWindow() if app else None
+    if top:
+        return top
+    return _elo_szulo(parent)
+
+
+def _foablak_bezarasa(parent):
+    ablak = _elo_szulo(parent)
+    if ablak:
+        ablak.Close()
+
+
 class FrissitesFolyamatDialog(wx.Dialog):
     """Nem-blokkoló (Show(), nem ShowModal()) folyamatjelző. Ezt a RÉGI,
     még futó példány jeleníti meg, ezért a teljes önfrissítés alatt lát
@@ -161,8 +190,13 @@ class FrissitesFolyamatDialog(wx.Dialog):
         wx.CallAfter(_do)
 
     def zar(self):
-        self._timer.Stop()
-        wx.CallAfter(self.Destroy)
+        # A háttérszálból hívják: a vezérlőkhöz csak a GUI-szál nyúlhat.
+        def _do():
+            if not self:  # az ablak már megszűnt
+                return
+            self._timer.Stop()
+            self.Destroy()
+        wx.CallAfter(_do)
 
 
 def perform_self_update(parent, letoltes_url, uj_verzio):
@@ -274,7 +308,7 @@ def perform_self_update(parent, letoltes_url, uj_verzio):
                     # A régi példány szépen, a normál EVT_CLOSE-on keresztül
                     # záródik be (nem ExitMainLoop-pal), hogy a főablakhoz
                     # esetleg kötött egyéb záráskori teendők is lefussanak.
-                    wx.CallAfter(parent.Close)
+                    wx.CallAfter(_foablak_bezarasa, parent)
                     return
                 time.sleep(JELZOFAJL_POLL_INTERVALL_MP)
 
@@ -298,7 +332,7 @@ def perform_self_update(parent, letoltes_url, uj_verzio):
                 wx.MessageBox(
                     f"A frissítés telepítése nem sikerült, a program a "
                     f"jelenlegi verzióval folytatja.\n\nRészletek: {hiba_szoveg}",
-                    "Frissítési hiba", wx.OK | wx.ICON_ERROR, parent,
+                    "Frissítési hiba", wx.OK | wx.ICON_ERROR, _elo_szulo(parent),
                 )
             wx.CallAfter(_hiba_uzenet)
 
@@ -484,7 +518,7 @@ def check_for_updates_async(parent=None, is_manual=False):
 
                     def _show():
                         dlg = FrissitesDialog(
-                            parent, APP_VERSION, latest_ver, release_url, release_notes,
+                            _foablak(parent), APP_VERSION, latest_ver, release_url, release_notes,
                             exe_asset_url=exe_asset_url, kihagyva=kihagyva,
                         )
                         eredmeny = dlg.ShowModal()
@@ -506,7 +540,7 @@ def check_for_updates_async(parent=None, is_manual=False):
                             f"Ön a legújabb, (v{APP_VERSION}) verziót használja.",
                             "Nincs újabb frissítés",
                             wx.OK | wx.ICON_INFORMATION,
-                            parent
+                            _elo_szulo(parent)
                         )
                     wx.CallAfter(_show_up_to_date)
             elif is_manual:
@@ -515,7 +549,7 @@ def check_for_updates_async(parent=None, is_manual=False):
                         "Nem sikerült lekérni a frissítési adatokat.",
                         "Hiba a frissítés ellenőrzésekor",
                         wx.OK | wx.ICON_WARNING,
-                        parent
+                        _elo_szulo(parent)
                     )
                 wx.CallAfter(_show_error)
         except Exception as e:
@@ -537,7 +571,7 @@ def check_for_updates_async(parent=None, is_manual=False):
                         f"Hiba történt a frissítések ellenőrzése közben:\n{hiba_szoveg}",
                         "Hiba a frissítés ellenőrzésekor",
                         wx.OK | wx.ICON_ERROR,
-                        parent
+                        _elo_szulo(parent)
                     )
                 wx.CallAfter(_show_exc)
 
