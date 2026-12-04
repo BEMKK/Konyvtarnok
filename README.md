@@ -43,7 +43,7 @@ python main.py
 
 - `Futtatas.bat` – egyszerű indító script a forráskód futtatásához.
 - `exe-build.bat` – PyInstaller build parancs, amely egyetlen hordozható `.exe` állományt épít az alkalmazás ikonjával beágyazva.
-- `QuickInstallRequirements.bat` – A függőségek gyors telepítésére.
+- `quick_install_requirements.bat` – A függőségek gyors telepítésére.
 
 ## Függőségek
 
@@ -85,7 +85,7 @@ python main.py
 ├─ Enekeskonyvek_adatai.json   # Példa JSON adatbázis a KönyvTárnok keresőhöz (megnyitható a Fájl > Adatbázis megnyitása menüponttal)
 ├─ Futtatas.bat                # Indító script
 ├─ exe-build.bat         # PyInstaller build script
-├─ QuickInstallRequirements.bat         # A függőségek gyors telepítésére.
+├─ quick_install_requirements.bat         # A függőségek gyors telepítésére.
 ```
 
 ## Tesztelés
@@ -104,7 +104,7 @@ A projekt jelenleg nincs automatizált tesztkerettel ellátva, de a következők
 1. Forkold a repót.
 2. Hozz létre egy új ágat (`git checkout -b feature/új-funkció`).
 3. Készíts változtatásokat, majd nyújts be `pull request`‑et.
-4. A referencia-adatbázis bővítéséhez bővítsd az excel fájlt a projekt Convert mappájában, majd a mellékelt segédprogrammal alakítsd json fájllá, és tedd a program gyökérmappájába. **Figyelem!** Az excel_to_json konvertáló használatához Openpyxl telepítése szükséges!
+4. A referencia-adatbázis bővítéséhez bővítsd az excel fájlt a projekt Converter mappájában, majd a mellékelt segédprogrammal alakítsd json fájllá, és tedd a program gyökérmappájába. **Figyelem!** Az excel_to_json konvertáló használatához Openpyxl telepítése szükséges!
 
 ## A projektről
 
