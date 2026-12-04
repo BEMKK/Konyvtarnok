@@ -1,6 +1,6 @@
 # KönyvTárnok
 
-> **Verzió:** 4.6.0
+> **Verzió:** 4.6.1
 
 > **Támogatott operációs rendszer:** Windows 10 és 11 (64 bit)
 
