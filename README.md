@@ -55,37 +55,37 @@ python main.py
 ## Projektstruktúra
 
 ```
-.
-├─ README.md                   # Jelen dokumentáció
-├─ requirements.txt            # Python függőségek
+├─ changelog.md                # Változásnapló
+├─ config_manager.py           # Beállításkezelő (settings.json)
+├─ constants.py                # Alkalmazás‑állandók (név, verzió, állapot, alapértelmezett oszlopok, stb.)
+├─ data_manager.py             # Adatbázis‑kezelő (KonyvAdatbazis)
+├─ deziderata.py               # Dezideráta‑kezelő – beszerzési kívánságlista modul
+├─ dialogs.py                  # Névjegy, licencszerződés, újdonságok és fájlütközés párbeszédablak.
+├─ Enekeskonyvek_adatai.json   # Példa JSON adatbázis a KönyvTárnok keresőhöz (megnyitható a Fájl > Adatbázis megnyitása menüponttal)
+├─ exe-build.bat         # PyInstaller build script
+├─ export_manager.py           # PDF export (egyedi, kötegelt, statisztika, katalóguslap)
+├─ Futtatas.bat                # Indítóscript
+├─ gyors_kereses.py                # A lista gépelés közbeni szűrése mindhárom modulban
+├─ help.py              # Súgó és billentyűparancsok
+├─ ikon.ico                    # Alkalmazásikon
+├─ kereso.py                  # Keresés a gyűjteményekben dialog.
+├─ konyv_lista.py              # Virtuális könyvlista UI a főablakban (rendezés, gyorskeresés)
+├─ konyvdialogs.py                  # Új könyv, könyv szerkesztése és könyvadatlap megjelenítő párbeszédablakok.
+├─ konyvtarnok_kereso.py                # KönyvTárnok kereső – keresés felhasználó által megnyitott JSON adatbázisban
 ├─ main.py                     # Belépési pont – alkalmazásindítás, hibakezelő
 ├─ main_frame.py               # Főablak (eszközsáv, keresés, lista, állapotsor)
-├─ menu_bar.py                 # Menüsor (Fájl, Rendezés, Eszközök)
-├─ data_manager.py             # Adatbázis‑kezelő (KonyvAdatbazis)
-├─ export_manager.py           # PDF export (egyedi, kötegelt, statisztika)
-├─ config_manager.py           # Konfigurációkezelő (settings.json)
-├─ theme_manager.py            # Téma‑kezelő (19 beépített színtéma)
-├─ dialogs.py                  # Névjegy, újdonságok és fájlütközés párbeszédablak.
-├─ konyvdialogs.py                  # Könyv szerkesztése és adatlap megjelenítő párbeszédablakok.
-├─ settings.py                  # Beállítások ablak.
-├─ kereso.py                  # Keresés a gyűjteményekben dialog.
-├─ statisztika.py                  # Állománystatisztika párbeszédablak.
-├─ help.py              # Súgó és billentyűparancsok
-├─ konyv_lista.py              # Virtuális könyvlista UI (rendezés, gyorskeresés)
-├─ konyvtarnok_kereso.py                # KönyvTárnok kereső – felhasználó által megnyitott JSON adatbázisban kereső és átemelő modul
-├─ deziderata.py               # Dezideráta‑kezelő – beszerzési kívánságlista modul
-├─ update.py                   # Új verzió ellenőrzése a GitHub-on.
-├─ constants.py                # Alkalmazás‑állandók (név, verzió, állapot, alapértelmezett oszlopok, stb.)
-├─ gyors_kereses.py                # A lista gépelés közbeni szűrése mindhárom modulban
-├─ utils.py                # Rendezési és állománystatisztikai segédfügvények
-├─ undo_manager.py                # Visszavonás és ismétlés funkció kezelése
+├─ menu_bar.py                 # A modulok menüsora (Fájl, Szerkesztés, Nézet, , Eszközök, Súgó)
 ├─ oszlop_szelesseg.py        # Segédmodul az oszlopszélességek számításához
 ├─ oszlop_valaszto.py         # Segédmodul a keresőablakok oszlopainak listájához
-├─ ikon.ico                    # Alkalmazásikon
-├─ Enekeskonyvek_adatai.json   # Példa JSON adatbázis a KönyvTárnok keresőhöz (megnyitható a Fájl > Adatbázis megnyitása menüponttal)
-├─ Futtatas.bat                # Indító script
-├─ exe-build.bat         # PyInstaller build script
 ├─ quick_install_requirements.bat         # A függőségek gyors telepítésére.
+├─ README.md                   # Jelen dokumentáció, mely mindig a projekt aktuális állapotát tükrözi
+├─ requirements.txt            # Python függőségek
+├─ settings.py                  # Beállítások ablak.
+├─ statisztika.py                  # Állománystatisztika párbeszédablak.
+├─ theme_manager.py            # Témakezelő (19 beépített színtéma)
+├─ undo_manager.py                # Visszavonás és ismétlés funkció kezelése
+├─ update.py                   # Új verzió ellenőrzése a GitHub-on.
+├─ utils.py                # Rendezési és állománystatisztikai segédfügvények
 ```
 
 ## Tesztelés
@@ -108,8 +108,4 @@ A projekt jelenleg nincs automatizált tesztkerettel ellátva, de a következők
 
 ## A projektről
 
-Ez a projekt egy vibecoding kísérlet eredménye: a teljes alkalmazás kódját látássérültként, AI segítségével hoztam létre, fejlesztői előképzettség nélkül. A fejlesztés során a feladatom a funkciók megtervezése, az architektúra kijelölése, az AI-val való iteratív közös munka (promptolás), valamint a felület és a hibák tesztelése volt.
-
----
-
-*Ez a README a projekt aktuális állapotát tükrözi, és a fejlesztés előrehaladtával frissíthető.*
+Ez a projekt vibecodinggal készült: a teljes alkalmazás kódját látássérültként, AI segítségével hoztam létre, fejlesztői előképzettség nélkül. A fejlesztés során a feladatom a funkciók megtervezése, az architektúra kijelölése, az AI promptolása, valamint a felület és a hibák tesztelése volt.
