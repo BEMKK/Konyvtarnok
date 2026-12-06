@@ -49,6 +49,7 @@ python main.py
 
 | Csomag | Verzió | Funkció |
 |--------|--------|---------|
+| `pypdf` | 7.2.0 | PDF adatlapok importálása |
 | `reportlab` | 5.1.0 | PDF adatlapok és statisztikai jelentések generálása |
 | `wxpython` | 4.3.2 | Grafikus felület (GUI keretrendszer) |
 
