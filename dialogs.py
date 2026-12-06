@@ -150,10 +150,7 @@ class UjdonsagokDialog(wx.Dialog):
         main_sizer.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 15)
         
         ujdonsagok_lista = [
-            "Javítva a szűrt lista hibája a megjelenített oszlopok módosítása esetén.",
-            "Javítva a szűrt lista JSON import utáni hibája.",
-            "Javítva egy ritka hiba, mely a beállításokból indított frissítésellenőrzéskor jelentkezett, ha a beállítások ablakot a dialog megjelenése előtt bezárták.",
-            "Frissítés és javítások a súgóban."
+            "Újra elérhetővé vált a PDF könyvadatlapok importálása funkció."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)

@@ -1,6 +1,6 @@
 # KönyvTárnok
 
-> **Verzió:** 4.6.1
+> **Verzió:** 4.7.0
 
 > **Támogatott operációs rendszer:** Windows 10 és 11 (64 bit)
 
@@ -68,6 +68,7 @@ python main.py
 ├─ gyors_kereses.py                # A lista gépelés közbeni szűrése mindhárom modulban
 ├─ help.py              # Súgó és billentyűparancsok
 ├─ ikon.ico                    # Alkalmazásikon
+├─ import_manager.py          # PDF fájlok feldolgozása és importálása.
 ├─ kereso.py                  # Keresés a gyűjteményekben dialog.
 ├─ konyv_lista.py              # Virtuális könyvlista UI a főablakban (rendezés, gyorskeresés)
 ├─ konyvdialogs.py                  # Új könyv, könyv szerkesztése és könyvadatlap megjelenítő párbeszédablakok.

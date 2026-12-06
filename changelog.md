@@ -4,6 +4,12 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 
 
+## [4.7.0] - 2026-12-07
+
+- Újra elérhetővé vált a PDF könyvadatlapok importálása funkció.
+
+
+
 ## [4.6.1] - 2026-12-05
 
 - Javítva a szűrt lista hibája a megjelenített oszlopok módosítása esetén.
