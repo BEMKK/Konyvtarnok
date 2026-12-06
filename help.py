@@ -153,6 +153,7 @@ class HelpNotebookDialog(wx.Dialog):
                 "  Ctrl + A              - Összes elem kijelölése a listában\n"
                 "  Ctrl + Shift + A      - Kijelölés törlése\n"
                 "  Delete                - Kijelölt könyv(ek) törlése\n"
+                "  Ctrl + Shift + I      - Egy vagy több könyvadatlap importálása PDF fájlból\n"
                 "  Ctrl + Shift + E      - Egy vagy több könyvadatlap exportálása PDF fájlba\n"
                 "  Ctrl + Shift + B      - Állományjegyzék betöltése JSON fájlból\n"
                 "  Ctrl + Shift + M      - Állományjegyzék mentése JSON fájlba\n"
