@@ -13,6 +13,7 @@ from konyvdialogs import KonyvReszletekDialog, KonyvSzerkesztoDialog
 from statisztika import StatisztikaDialog
 from help import sugo_megnyitasa
 from export_manager import tomeges_export_pdf, katalogus_mentese, FajlUtkozesValasz
+from import_manager import feldolgoz_es_importal
 from config_manager import load_settings, save_settings, beallitas_mentese
 from theme_manager import apply_theme
 from konyvtarnok_kereso import KonyvtarnokKeresoApp
@@ -161,6 +162,7 @@ class Konyvtarnok(wx.Frame):
         self.Bind(wx.EVT_MENU, self.OnJsonExport, menusor.json_export)
         self.Bind(wx.EVT_MENU, self.OnKatalogusExport, menusor.katalogus)
         self.Bind(wx.EVT_MENU, self.OnMasolas, menusor.copy)
+        self.Bind(wx.EVT_MENU, self.OnPdfImport, menusor.PdfImport)
         self.Bind(wx.EVT_MENU, self.OnVisszavonas, menusor.undo)
         self.Bind(wx.EVT_MENU, self.OnMegis, menusor.redo)
         self.Bind(wx.EVT_MENU_OPEN, self.OnMenuNyitas)
@@ -1317,3 +1319,116 @@ class Konyvtarnok(wx.Frame):
             # Ha a listában/táblázatban: van-e lépés az undo veremben?
             van_redo = self.db.undo.ismetlendo_leiras() is not None
             event.Enable(van_redo)
+
+    def OnPdfImport(self, event):
+        if not allomany_szerkesztheto(self.db, self):
+            return
+
+        config = load_settings()
+        default_dir = config.get("last_pdf_dir", "")
+
+        megnyit_dlg = wx.FileDialog(
+            self,
+            "Könyvadatlap(ok) importálása",
+            defaultDir=default_dir,
+            wildcard="PDF fájl (*.pdf)|*.pdf",
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE
+        )
+        if megnyit_dlg.ShowModal() != wx.ID_OK:
+            megnyit_dlg.Destroy()
+            return
+
+        fajl_utvonalak = megnyit_dlg.GetPaths()
+        if fajl_utvonalak:
+            config["last_pdf_dir"] = os.path.dirname(fajl_utvonalak[0])
+            save_settings(config)
+        megnyit_dlg.Destroy()
+
+        # A nézetet az import_manager a felvett könyvekkel hívja meg, akkor is,
+        # ha közben mentési hiba történik (így a lista nem marad elavult).
+        lathato_uj_konyvek = []
+
+        def nezet_frissitese(uj_objektumok):
+            lathato_uj_konyvek.extend(
+                self._uj_konyvek_utani_frissites(uj_objektumok, fokusz_az_ujra=True))
+
+        try:
+            with self.db.undo.muvelet("PDF importálás"):
+                with self.db.kotegelt_mentes():
+                    eredmeny = feldolgoz_es_importal(
+                        fajl_utvonalak, self.db, nezet_frissitese)
+        except MentesiHiba as e:
+            self.lista.SetFocus()
+            wx.MessageBox(
+                f"Hiba történt az állományjegyzék mentése közben:\n{e}\n\n"
+                "Az importált könyvek jelenleg csak a program memóriájában "
+                "szerepelnek, a lemezre NEM kerültek ki, ezért a program "
+                "bezárásakor elvesznek. Hárítsa el a hiba okát (pl. "
+                "írásvédelem, megtelt lemez), és ismételje meg az importálást "
+                "vagy a mentést.",
+                "Mentési hiba",
+                wx.OK | wx.ICON_ERROR,
+                self,
+            )
+            return
+        except Exception as e:
+            logging.error(f"Hiba történt a PDF importálás közben: {e}", exc_info=True)
+            wx.MessageBox(f"Hiba történt az importálás során:\n{e}", "Hiba",
+                          wx.OK | wx.ICON_ERROR, self)
+            return
+
+        self.lista.SetFocus()
+
+        duplikalt_megjegyzes = []
+        if eredmeny.duplikalt > 0:
+            duplikalt_megjegyzes.append(
+                f"• {eredmeny.duplikalt} db könyv már szerepel az állományban, "
+                "ezért nem lett újra felvéve.")
+        megjegyzesek = []
+        if eredmeny.cim_nelkuli > 0:
+            megjegyzesek.append(
+                f"• {eredmeny.cim_nelkuli} db fájlból nem sikerült kiolvasni a címet.")
+        if eredmeny.sikertelen_fajlok:
+            megjegyzesek.append(
+                f"• {len(eredmeny.sikertelen_fajlok)} fájl nem volt feldolgozható:")
+            for nev, ok in eredmeny.sikertelen_fajlok[:5]:
+                megjegyzesek.append(f"    {nev} ({ok})")
+            if len(eredmeny.sikertelen_fajlok) > 5:
+                megjegyzesek.append(
+                    f"    ... és még {len(eredmeny.sikertelen_fajlok) - 5} fájl.")
+
+        def megjegyzes_szovege(sorok):
+            return ("\n\nMegjegyzés:\n" + "\n".join(sorok)) if sorok else ""
+
+        if eredmeny.sikeres > 0:
+            uzenet = ("Az importálás sikeresen megtörtént!\n\n"
+                      f"• Hozzáadva: {eredmeny.sikeres} db új könyv.")
+            uzenet += megjegyzes_szovege(duplikalt_megjegyzes + megjegyzesek)
+
+            if self.aktiv_szurt_lista is not None and eredmeny.uj_konyvek:
+                if not lathato_uj_konyvek:
+                    uzenet += "\n\nAz aktív szűrés miatt egyik újonnan felvett könyv sem látható jelenleg a listában."
+                elif len(lathato_uj_konyvek) < len(eredmeny.uj_konyvek):
+                    uzenet += (f"\n\nAz aktív szűrés miatt csak {len(lathato_uj_konyvek)}/"
+                               f"{len(eredmeny.uj_konyvek)} új könyv látható jelenleg a listában.")
+
+            wx.MessageBox(uzenet, "Importálás sikeres", wx.OK | wx.ICON_INFORMATION, self)
+
+        elif eredmeny.duplikalt > 0:
+            wx.MessageBox(
+                f"Az importálás sikertelen volt, mert a kiválasztott könyv(ek) "
+                f"({eredmeny.duplikalt} db) már szerepel(nek) az állományban!"
+                + megjegyzes_szovege(megjegyzesek),
+                "Importálás sikertelen",
+                wx.OK | wx.ICON_WARNING,
+                self,
+            )
+
+        else:
+            wx.MessageBox(
+                "Az importálás sikertelen volt!\nA kiválasztott fájl(ok)ból nem "
+                "sikerült érvényes könyvadatokat kinyerni." + megjegyzes_szovege(megjegyzesek),
+                "Importálás sikertelen",
+                wx.OK | wx.ICON_ERROR,
+                self,
+            )
