@@ -13,7 +13,7 @@ from konyvdialogs import KonyvReszletekDialog, KonyvSzerkesztoDialog
 from statisztika import StatisztikaDialog
 from help import sugo_megnyitasa
 from export_manager import tomeges_export_pdf, katalogus_mentese, FajlUtkozesValasz
-from import_manager import feldolgoz_es_importal
+from import_manager import elemez_pdf_import, alkalmaz_kivalasztott
 from config_manager import load_settings, save_settings, beallitas_mentese
 from theme_manager import apply_theme
 from konyvtarnok_kereso import KonyvtarnokKeresoApp
@@ -1344,24 +1344,97 @@ class Konyvtarnok(wx.Frame):
             save_settings(config)
         megnyit_dlg.Destroy()
 
-        # A nézetet az import_manager a felvett könyvekkel hívja meg, akkor is,
-        # ha közben mentési hiba történik (így a lista nem marad elavult).
+        # Elemzés: új tételek, kiegészíthető és változatlan duplikátumok
+        # szétválogatása (ugyanúgy, mint a JSON importnál). Az adatbázist még
+        # nem módosítja.
+        try:
+            elemzes = elemez_pdf_import(fajl_utvonalak, self.db.konyvek)
+        except Exception as e:
+            logging.error(f"Hiba történt a PDF elemzése közben: {e}", exc_info=True)
+            wx.MessageBox(f"Hiba történt az importálás során:\n{e}", "Hiba",
+                          wx.OK | wx.ICON_ERROR, self)
+            return
+
+        # Megjegyzések a használhatatlan fájlokról / tételekről.
+        megjegyzesek = []
+        if elemzes.cim_nelkuli > 0:
+            megjegyzesek.append(
+                f"• {elemzes.cim_nelkuli} db fájlból nem sikerült kiolvasni a címet.")
+        if elemzes.sikertelen_fajlok:
+            megjegyzesek.append(
+                f"• {len(elemzes.sikertelen_fajlok)} fájl nem volt feldolgozható:")
+            for nev, ok in elemzes.sikertelen_fajlok[:5]:
+                megjegyzesek.append(f"    {nev} ({ok})")
+            if len(elemzes.sikertelen_fajlok) > 5:
+                megjegyzesek.append(
+                    f"    ... és még {len(elemzes.sikertelen_fajlok) - 5} fájl.")
+
+        def megjegyzes_szovege(sorok):
+            return ("\n\nMegjegyzés:\n" + "\n".join(sorok)) if sorok else ""
+
+        uj_tetelek = elemzes.uj_tetelek
+        kiegeszitheto = elemzes.kiegeszitheto_tetelek
+
+        # Nincs mit felvenni vagy pótolni.
+        if not uj_tetelek and not kiegeszitheto:
+            if elemzes.kihagyott_duplum_db > 0:
+                wx.MessageBox(
+                    "Az importálás sikertelen volt, mert a kiválasztott könyv(ek) "
+                    f"({elemzes.kihagyott_duplum_db} db) már szerepel(nek) az "
+                    "állományban!" + megjegyzes_szovege(megjegyzesek),
+                    "Importálás sikertelen", wx.OK | wx.ICON_WARNING, self)
+            else:
+                wx.MessageBox(
+                    "Az importálás sikertelen volt!\nA kiválasztott fájl(ok)ból nem "
+                    "sikerült érvényes könyvadatokat kinyerni."
+                    + megjegyzes_szovege(megjegyzesek),
+                    "Importálás sikertelen", wx.OK | wx.ICON_ERROR, self)
+            return
+
+        kivalasztott_ujak = uj_tetelek
+        kivalasztott_kiegeszitesek = []
+        osszes_kihagyva = elemzes.kihagyott_duplum_db
+
+        # Választóablak csak akkor kell, ha meglévő könyv módosítására is
+        # lehetőség van: ha csak új könyvek vannak, azokat azonnal felvesszük.
+        if kiegeszitheto:
+            valasztas = json_import_valasztas(
+                self, uj_tetelek, kiegeszitheto, elemzes.kihagyott_duplum_db,
+                "A kiválasztott fájl(ok) nem tartalmaz importálható új könyvet vagy kiegészíthető adatot.",
+                cim="Könyvadatlapok importálása",
+                fejlec="Az állományban már szereplő könyv(ek) hiányzó adatait a PDF-ből pótolhatja. "
+                       "Válassza ki az importálandó tételeket:",
+            )
+            if valasztas is None:
+                return
+            kivalasztott_ujak = valasztas.uj_tetelek
+            kivalasztott_kiegeszitesek = valasztas.kiegeszitesek
+            osszes_kihagyva = valasztas.osszes_kihagyva
+
+        # A nézetet az import közben, a felvett könyvekkel frissítjük, akkor
+        # is, ha közben mentési hiba történik (így a lista nem marad elavult).
+        uj_konyv_objektumok = []
         lathato_uj_konyvek = []
 
         def nezet_frissitese(uj_objektumok):
+            uj_konyv_objektumok.extend(uj_objektumok)
             lathato_uj_konyvek.extend(
                 self._uj_konyvek_utani_frissites(uj_objektumok, fokusz_az_ujra=True))
+
+        def kiegeszites_utani_frissites():
+            self._kiegeszites_utani_frissites(not uj_konyv_objektumok)
 
         try:
             with self.db.undo.muvelet("PDF importálás"):
                 with self.db.kotegelt_mentes():
-                    eredmeny = feldolgoz_es_importal(
-                        fajl_utvonalak, self.db, nezet_frissitese)
+                    eredmeny = alkalmaz_kivalasztott(
+                        self.db, kivalasztott_ujak, kivalasztott_kiegeszitesek,
+                        nezet_frissitese, kiegeszites_utani_frissites)
         except MentesiHiba as e:
             self.lista.SetFocus()
             wx.MessageBox(
                 f"Hiba történt az állományjegyzék mentése közben:\n{e}\n\n"
-                "Az importált könyvek jelenleg csak a program memóriájában "
+                "Az importált tételek jelenleg csak a program memóriájában "
                 "szerepelnek, a lemezre NEM kerültek ki, ezért a program "
                 "bezárásakor elvesznek. Hárítsa el a hiba okát (pl. "
                 "írásvédelem, megtelt lemez), és ismételje meg az importálást "
@@ -1379,56 +1452,28 @@ class Konyvtarnok(wx.Frame):
 
         self.lista.SetFocus()
 
-        duplikalt_megjegyzes = []
-        if eredmeny.duplikalt > 0:
-            duplikalt_megjegyzes.append(
-                f"• {eredmeny.duplikalt} db könyv már szerepel az állományban, "
-                "ezért nem lett újra felvéve.")
-        megjegyzesek = []
-        if eredmeny.cim_nelkuli > 0:
-            megjegyzesek.append(
-                f"• {eredmeny.cim_nelkuli} db fájlból nem sikerült kiolvasni a címet.")
-        if eredmeny.sikertelen_fajlok:
-            megjegyzesek.append(
-                f"• {len(eredmeny.sikertelen_fajlok)} fájl nem volt feldolgozható:")
-            for nev, ok in eredmeny.sikertelen_fajlok[:5]:
-                megjegyzesek.append(f"    {nev} ({ok})")
-            if len(eredmeny.sikertelen_fajlok) > 5:
-                megjegyzesek.append(
-                    f"    ... és még {len(eredmeny.sikertelen_fajlok) - 5} fájl.")
+        kihagyva = osszes_kihagyva + eredmeny.kihagyva
 
-        def megjegyzes_szovege(sorok):
-            return ("\n\nMegjegyzés:\n" + "\n".join(sorok)) if sorok else ""
-
-        if eredmeny.sikeres > 0:
-            uzenet = ("Az importálás sikeresen megtörtént!\n\n"
-                      f"• Hozzáadva: {eredmeny.sikeres} db új könyv.")
-            uzenet += megjegyzes_szovege(duplikalt_megjegyzes + megjegyzesek)
-
-            if self.aktiv_szurt_lista is not None and eredmeny.uj_konyvek:
-                if not lathato_uj_konyvek:
-                    uzenet += "\n\nAz aktív szűrés miatt egyik újonnan felvett könyv sem látható jelenleg a listában."
-                elif len(lathato_uj_konyvek) < len(eredmeny.uj_konyvek):
-                    uzenet += (f"\n\nAz aktív szűrés miatt csak {len(lathato_uj_konyvek)}/"
-                               f"{len(eredmeny.uj_konyvek)} új könyv látható jelenleg a listában.")
-
-            wx.MessageBox(uzenet, "Importálás sikeres", wx.OK | wx.ICON_INFORMATION, self)
-
-        elif eredmeny.duplikalt > 0:
+        if eredmeny.hozzaadva == 0 and eredmeny.kiegeszitve == 0:
             wx.MessageBox(
-                f"Az importálás sikertelen volt, mert a kiválasztott könyv(ek) "
-                f"({eredmeny.duplikalt} db) már szerepel(nek) az állományban!"
-                + megjegyzes_szovege(megjegyzesek),
-                "Importálás sikertelen",
-                wx.OK | wx.ICON_WARNING,
-                self,
-            )
+                "Az importálás nem módosította az állományt." + megjegyzes_szovege(megjegyzesek),
+                "Importálás", wx.OK | wx.ICON_WARNING, self)
+            return
 
-        else:
-            wx.MessageBox(
-                "Az importálás sikertelen volt!\nA kiválasztott fájl(ok)ból nem "
-                "sikerült érvényes könyvadatokat kinyerni." + megjegyzes_szovege(megjegyzesek),
-                "Importálás sikertelen",
-                wx.OK | wx.ICON_ERROR,
-                self,
-            )
+        uzenet_sorok = ["Az importálás sikeresen megtörtént!\n"]
+        if eredmeny.hozzaadva > 0:
+            uzenet_sorok.append(f"• Hozzáadva: {eredmeny.hozzaadva} db új könyv.")
+        if eredmeny.kiegeszitve > 0:
+            uzenet_sorok.append(f"• Kiegészítve: {eredmeny.kiegeszitve} db meglévő könyv.")
+        if kihagyva > 0:
+            uzenet_sorok.append(f"• Kihagyva: {kihagyva} db (már az állományban van, vagy nem lett kijelölve).")
+        uzenet = "\n".join(uzenet_sorok) + megjegyzes_szovege(megjegyzesek)
+
+        if self.aktiv_szurt_lista is not None and eredmeny.uj_konyvek:
+            if not lathato_uj_konyvek:
+                uzenet += "\n\nAz aktív szűrés miatt egyik újonnan felvett könyv sem látható jelenleg a listában."
+            elif len(lathato_uj_konyvek) < len(eredmeny.uj_konyvek):
+                uzenet += (f"\n\nAz aktív szűrés miatt csak {len(lathato_uj_konyvek)}/"
+                           f"{len(eredmeny.uj_konyvek)} új könyv látható jelenleg a listában.")
+
+        wx.MessageBox(uzenet, "Importálás sikeres", wx.OK | wx.ICON_INFORMATION, self)

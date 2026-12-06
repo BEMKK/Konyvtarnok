@@ -5,7 +5,7 @@ from collections import namedtuple
 import pypdf
 
 from constants import MEZO_DEFINICIOK
-from data_manager import konyvek_tomeges_felvetele
+from data_manager import konyvek_tomeges_felvetele, elemez_json_import
 
 # ==============================================================================
 # MEZŐ-LEKÉPEZÉS
@@ -45,10 +45,16 @@ FEJEZETCIMEK = {
     "példány adatai",
 }
 
-# Az importálás eredménye (lásd feldolgoz_es_importal).
-ImportEredmeny = namedtuple(
-    "ImportEredmeny",
-    "sikeres duplikalt cim_nelkuli sikertelen_fajlok uj_konyvek",
+# Az elemzés eredménye (lásd elemez_pdf_import).
+PdfElemzes = namedtuple(
+    "PdfElemzes",
+    "uj_tetelek kiegeszitheto_tetelek kihagyott_duplum_db cim_nelkuli sikertelen_fajlok",
+)
+
+# A kiválasztott tételek felvételének eredménye (lásd alkalmaz_kivalasztott).
+ImportAlkalmazas = namedtuple(
+    "ImportAlkalmazas",
+    "hozzaadva kiegeszitve kihagyva uj_konyvek",
 )
 
 
@@ -159,28 +165,66 @@ def import_tobb_fajl(fajl_list):
     return osszes_adat, sikertelen
 
 
-def feldolgoz_es_importal(fajl_utvonalak, db, utani_frissites_fv=None):
+def elemez_pdf_import(fajl_utvonalak, meglevo_konyvek):
     """
-    Beolvassa a PDF-eket, és az adatbázisba illeszti őket a közös
-    data_manager.konyvek_tomeges_felvetele függvénnyel (duplikátumszűrés,
-    egy visszavonási lépés).
+    Beolvassa a PDF-eket, és a JSON-importtal azonos módon (data_manager.
+    elemez_json_import) összeveti őket a meglévő állománnyal. Az adatbázist
+    NEM módosítja.
 
-    Az utani_frissites_fv-et a felvett könyvek objektumlistájával hívja
-    (akkor is, ha közben MentesiHiba történik), így a hívó a nézetét
-    frissítheti. A MentesiHiba-t NEM kapja el: azt a hívó kezeli.
-
-    Visszaad egy ImportEredmeny-t: (sikeres, duplikalt, cim_nelkuli,
-    sikertelen_fajlok, uj_konyvek).
+    Visszaad egy PdfElemzes-t:
+      - uj_tetelek: az állományban még nem szereplő könyvek,
+      - kiegeszitheto_tetelek: meglévő könyvek, amelyek üres mezőit a PDF
+        ki tudja tölteni ({"meglevo", "uj", "potolhato", "leiras"}),
+      - kihagyott_duplum_db: új adatot nem hozó duplikátumok száma,
+      - cim_nelkuli: a cím nélküli (nem használható) tételek száma,
+      - sikertelen_fajlok: (fájlnév, ok) párok a nem olvasható fájlokról.
     """
     adatok, sikertelen_fajlok = import_tobb_fajl(fajl_utvonalak)
+    uj, kiegeszitheto, kihagyott, cim_nelkuli = elemez_json_import(
+        adatok, meglevo_konyvek)
+    return PdfElemzes(uj, kiegeszitheto, kihagyott, cim_nelkuli, sikertelen_fajlok)
 
-    rekordok = [a for a in adatok if a.get("cim", "").strip()]
-    cim_nelkuli = len(adatok) - len(rekordok)
 
-    sikeres, duplikalt, uj_konyvek = 0, 0, []
-    if rekordok:
-        sikeres, duplikalt, _, uj_konyvek = konyvek_tomeges_felvetele(
-            db, rekordok, utani_frissites_fv)
+def alkalmaz_kivalasztott(db, uj_tetelek, kiegeszitesek,
+                          utani_frissites_fv=None, kiegeszites_utani_fv=None):
+    """
+    A kiválasztott új könyvek felvétele és a kiválasztott kiegészítések
+    (üres mezők pótlása) végrehajtása. A hívó feladata az undo-csoport és a
+    db.kotegelt_mentes() megnyitása, valamint a MentesiHiba kezelése.
 
-    return ImportEredmeny(sikeres, duplikalt, cim_nelkuli,
-                          sikertelen_fajlok, uj_konyvek)
+    utani_frissites_fv(uj_konyv_objektumok): az új könyvek felvétele után
+    hívódik (hiba esetén is, lásd konyvek_tomeges_felvetele).
+    kiegeszites_utani_fv(): akkor hívódik, ha legalább egy könyv kiegészült
+    (az esetleges MentesiHiba esetén is), a nézet frissítéséhez.
+
+    Visszaad egy ImportAlkalmazas-t: (hozzaadva, kiegeszitve, kihagyva,
+    uj_konyvek). A "kihagyva" azokat a tételeket jelenti, amelyeket felvételkor
+    az adatbázis duplikátumként elutasított.
+    """
+    hozzaadva = kiegeszitve = kihagyva = 0
+    uj_konyvek = []
+    try:
+        if uj_tetelek:
+            rekordok = []
+            for tetel in uj_tetelek:
+                rekord = dict(tetel)
+                rekord.pop("id", None)  # az adatbázis ad új azonosítót
+                rekordok.append(rekord)
+            hozzaadva, kihagyva, _, uj_konyvek = konyvek_tomeges_felvetele(
+                db, rekordok, utani_frissites_fv)
+
+        for elem in kiegeszitesek:
+            meglevo = elem["meglevo"]
+            konyv_id = meglevo.get("id")
+            if not konyv_id:
+                continue
+            modositott = dict(meglevo)
+            modositott.update(elem["potolhato"])
+            if db.konyv_mentese_by_id(konyv_id, modositott,
+                                      engedelyez_duplikaciot=True):
+                kiegeszitve += 1
+    finally:
+        if kiegeszitve > 0 and kiegeszites_utani_fv is not None:
+            kiegeszites_utani_fv()
+
+    return ImportAlkalmazas(hozzaadva, kiegeszitve, kihagyva, uj_konyvek)
