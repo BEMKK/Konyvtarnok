@@ -372,6 +372,20 @@ class Konyvtarnok(wx.Frame):
             self.lista.EnsureVisible(uj_idx)
 
     def OnKonyvTorles(self, event):
+        fokusz = self.FindFocus()
+        if isinstance(fokusz, (wx.TextCtrl, wx.SearchCtrl)):
+            # A menü Delete gyorsbillentyűje a szövegmezőtől is elveheti a
+            # billentyűt (pl. numerikus Delete), ezért itt a mező saját
+            # karaktertörlését végezzük, nem a könyvtörlést.
+            tol, ig = fokusz.GetSelection()
+            if tol != ig:
+                fokusz.Remove(tol, ig)
+            else:
+                pont = fokusz.GetInsertionPoint()
+                if pont < fokusz.GetLastPosition():
+                    fokusz.Remove(pont, pont + 1)
+            return
+
         if not allomany_szerkesztheto(self.db, self):
             return
         indexek = self.lista.GetKijeloltIndexek()
