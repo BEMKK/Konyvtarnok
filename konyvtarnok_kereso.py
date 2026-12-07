@@ -643,14 +643,11 @@ class KonyvtarnokKeresoApp(wx.Frame):
         # --- Kereső sáv ---
         # A vezérlők LÉTREHOZÁSI sorrendje egyben a tabulátorsorrend is (a
         # vizuális elrendezést a sizerek adják, az nem függ tőle), a
-        # KeresoDialog (kereso.py) sorrendjével egyezően: Csak teljes szó ->
-        # keresőmező -> Keresés törlése -> Keresés -> oszlopválasztó lista
-        # (lásd _oszloplista_epitese). A "Csak teljes szó" a címke ELŐTT jön
-        # létre, mert a címke Alt-gyorsbillentyűje a nála közvetlenül
-        # következő vezérlőre visz, ennek a keresőmezőnek kell lennie.
-        # "Csak teljes szó": a keresett szavak egész szóként egyezzenek (ne
-        # részszövegként).
-        self.cb_teljes_szo = wx.CheckBox(self.panel, label="Cs&ak teljes szó")
+        # KeresoDialog (kereso.py) sorrendjével egyezően: keresőmező ->
+        # Keresés törlése -> Keresés -> oszlopválasztó lista (lásd
+        # _oszloplista_epitese) -> Csak teljes szó -> találati lista. A
+        # "Csak teljes szó" jelölőnégyzet képernyőn a keresősávban marad
+        # (lásd lejjebb: kereso_sizer.Insert), csak a létrehozása késik.
 
         kereso_szoveg = wx.StaticText(
             self.panel, label="Keresendő ki&fejezés:"
@@ -673,11 +670,6 @@ class KonyvtarnokKeresoApp(wx.Frame):
             border=5,
         )
         kereso_sizer.Add(self.kereso_mezo, proportion=1, flag=wx.EXPAND)
-        kereso_sizer.Add(
-            self.cb_teljes_szo,
-            flag=wx.ALIGN_CENTER_VERTICAL | wx.LEFT,
-            border=10,
-        )
         kereso_sizer.Add(self.btn_kereses_torlese, flag=wx.LEFT, border=5)
         kereso_sizer.Add(self.btn_kereses, flag=wx.LEFT, border=5)
 
@@ -701,6 +693,17 @@ class KonyvtarnokKeresoApp(wx.Frame):
         )
         fő_sizer.Add(self.nincs_adat_szoveg, flag=wx.ALL, border=10)
         self._oszloplista_epitese()
+
+        # "Csak teljes szó": a keresett szavak egész szóként egyezzenek (ne
+        # részszövegként). Tabulátorsorrendben az oszlopválasztó lista és a
+        # találati lista között áll, képernyőn viszont a keresőmező mellett.
+        self.cb_teljes_szo = wx.CheckBox(self.panel, label="Cs&ak teljes szó")
+        kereso_sizer.Insert(
+            2,
+            self.cb_teljes_szo,
+            flag=wx.ALIGN_CENTER_VERTICAL | wx.LEFT,
+            border=10,
+        )
 
         # --- Eredmény lista (wx.ListCtrl táblázat) ---
         # A vezérlők létrehozási sorrendje (Z-sorrend) határozza meg, hogy a

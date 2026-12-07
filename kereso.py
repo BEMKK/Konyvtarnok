@@ -29,9 +29,9 @@ class KeresoDialog(wx.Dialog):
     közvetlenül megnyitható az adott tétel részletes adatlapja (olvasó nézet).
 
     Tabulátorsorrend (a vezérlők létrehozási sorrendje határozza meg):
-    Keresés helye, Csak teljes szó, Keresett kifejezés, Keresés törlése,
-    Keresés, Oszlopválasztó lista (egyetlen megálló: Összes oszlop, Cím,
-    Összeállító, Kiadó, Kiadás helye, Kiadás éve jelölőnégyzetes sorai),
+    Keresett kifejezés, Keresés törlése, Keresés, Oszlopválasztó lista
+    (egyetlen megálló: Összes oszlop, Cím, Összeállító, Kiadó, Kiadás helye,
+    Kiadás éve jelölőnégyzetes sorai), Keresés helye, Csak teljes szó,
     Találati lista, Részletek, Törlés, Bezárás.
     A találati listában a Delete billentyű és a Törlés gomb a kijelölt tételt
     (megerősítés után) törli az állományból, illetve a deziderátából.
@@ -59,35 +59,24 @@ class KeresoDialog(wx.Dialog):
         # és a képernyőolvasó is helyesen párosítja őket.
         # =====================================================================
 
-        # 1. Keresés helye
-        self.label_scope = wx.StaticText(self, label="Keresés &helye:")
-        self.scope_choice = wx.Choice(
-            self, choices=["Mindenhol", "Dezideráta", "Állomány"]
-        )
-        self.scope_choice.SetSelection(0)
-        self.scope_choice.SetName("Keresés helye")
-
-        # 2. Csak teljes szó (a keresett szavak egész szóként egyezzenek)
-        self.exact_match_cb = wx.CheckBox(self, label="Cs&ak teljes szó")
-
-        # 3. Keresett kifejezés
+        # 1. Keresett kifejezés
         self.label_keresett = wx.StaticText(self, label="Keresett ki&fejezés:")
         self.text_ctrl = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
         self.text_ctrl.SetName("Keresett kifejezés")
         self.text_ctrl.Bind(wx.EVT_TEXT_ENTER, self.on_kereses)
         self.text_ctrl.Bind(wx.EVT_TEXT, self.on_text_changed)
 
-        # 4. Keresés törlése (alapértelmezetten letiltva)
+        # 2. Keresés törlése (alapértelmezetten letiltva)
         self.btn_clear = wx.Button(self, label="Keresés &törlése")
         self.btn_clear.Bind(wx.EVT_BUTTON, self.on_clear)
         self.btn_clear.Enable(False)
 
-        # 5. Keresés
+        # 3. Keresés
         self.btn_kereses = wx.Button(self, label="Ke&resés")
         self.btn_kereses.SetDefault()
         self.btn_kereses.Bind(wx.EVT_BUTTON, self.on_kereses)
 
-        # 6. Keresési oszlopok: natív jelölőnégyzetes lista, első sora az
+        # 4. Keresési oszlopok: natív jelölőnégyzetes lista, első sora az
         # "Összes oszlop" (lásd oszlop_valaszto.py). A címke közvetlenül a
         # lista előtt jön létre (Alt+O a listára visz).
         self.label_oszlopok = wx.StaticText(
@@ -100,6 +89,17 @@ class KeresoDialog(wx.Dialog):
             # oszlopban keresünk (lásd OszlopValaszto.kijeloltek).
             self.label_oszlopok.Hide()
             self.oszlop_lista.Hide()
+
+        # 5. Keresés helye (az oszlopválasztó lista és a találati lista között)
+        self.label_scope = wx.StaticText(self, label="Keresés &helye:")
+        self.scope_choice = wx.Choice(
+            self, choices=["Mindenhol", "Dezideráta", "Állomány"]
+        )
+        self.scope_choice.SetSelection(0)
+        self.scope_choice.SetName("Keresés helye")
+
+        # 6. Csak teljes szó (a keresett szavak egész szóként egyezzenek)
+        self.exact_match_cb = wx.CheckBox(self, label="Cs&ak teljes szó")
 
         # 7. Találati lista (felirat + táblázat)
         self.eredmeny_szoveg = wx.StaticText(self, label="Ta&lálatok:")
