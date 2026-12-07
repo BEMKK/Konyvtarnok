@@ -151,7 +151,8 @@ class UjdonsagokDialog(wx.Dialog):
         
         ujdonsagok_lista = [
             "Újra elérhetővé vált a PDF könyvadatlapok importálása funkció.",
-            "Keresőablakok tab sorrendje javítva."
+            "Keresőablakok tab sorrendje javítva.",
+            "Javítva a numerikus delete viselkedési hibája a keresősávban."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)

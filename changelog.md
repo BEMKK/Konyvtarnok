@@ -8,6 +8,7 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 - Újra elérhetővé vált a PDF könyvadatlapok importálása funkció.
 - Javítva a tab sorrend a keresőablakokban.
+- Javítva a numerikus delete viselkedési hibája a keresősávban.
 
 
 
