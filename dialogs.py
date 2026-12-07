@@ -150,7 +150,8 @@ class UjdonsagokDialog(wx.Dialog):
         main_sizer.Add(wx.StaticLine(self), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 15)
         
         ujdonsagok_lista = [
-            "Újra elérhetővé vált a PDF könyvadatlapok importálása funkció."
+            "Újra elérhetővé vált a PDF könyvadatlapok importálása funkció.",
+            "Keresőablakok tab sorrendje javítva."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)

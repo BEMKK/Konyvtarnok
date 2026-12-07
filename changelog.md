@@ -4,9 +4,10 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 
 
-## [4.7.0] - 2026-12-07
+## [4.7.0] - 2026-12-18
 
 - Újra elérhetővé vált a PDF könyvadatlapok importálása funkció.
+- Javítva a tab sorrend a keresőablakokban.
 
 
 
