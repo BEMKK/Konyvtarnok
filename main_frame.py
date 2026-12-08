@@ -79,11 +79,10 @@ class Konyvtarnok(wx.Frame):
         gomb_torol.SetBitmap(bmp_torol)
         gomb_katalogus = wx.Button(panel, label="Katalógus export")
 
-        kereso_cimke = wx.StaticText(panel, label="Keresés:")
-        self.kereso_ctrl = wx.SearchCtrl(panel, size=(220, -1))
-        self.kereso_ctrl.SetDescriptiveText("Keresés az állományban")
-        self.kereso_ctrl.ShowSearchButton(True)
-        self.kereso_ctrl.ShowCancelButton(True)
+        # Élő keresősáv
+        kereso_cimke = wx.StaticText(panel, label="Keresés")
+        self.kereso_ctrl = wx.TextCtrl(panel, size=(220, -1), style=wx.TE_PROCESS_ENTER)
+        self.kereso_ctrl.SetHint("Keresés az állományban")
 
         bmp_refresh = wx.ArtProvider.GetBitmap(wx.ART_UNDO, wx.ART_BUTTON, (16, 16))
         self.gomb_szuro_torles = wx.Button(panel, label="Szűrés &törlése")
@@ -204,8 +203,8 @@ class Konyvtarnok(wx.Frame):
         self.kereso_ctrl.Bind(wx.EVT_TEXT, self.OnKeresoValtozas)
         self.kereso_ctrl.Bind(wx.EVT_SEARCH, self.OnKeresoEnter)
         self.kereso_ctrl.Bind(wx.EVT_TEXT_ENTER, self.OnKeresoEnter)
+        self.kereso_ctrl.Bind(wx.EVT_KEY_DOWN, self.OnKeresoKey)
 
-        # LISTA ESEMÉNYEK (Visszaállítva!)
         self.lista.Bind(wx.EVT_LIST_ITEM_RIGHT_CLICK, self.OnListaJobbKlikk)
         self.lista.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.OnListaDuplaKlikk)
         self.lista.Bind(wx.EVT_KEY_DOWN, self.OnListaEnter)
@@ -237,6 +236,12 @@ class Konyvtarnok(wx.Frame):
         self.lista.SetFocus()
         if self.lista.GetItemCount() > 0 and not self.lista.GetKijeloltIndexek():
             self.lista.Select(0)
+
+    def OnKeresoKey(self, event):
+        if event.GetKeyCode() == wx.WXK_ESCAPE and self.kereso_ctrl.GetValue():
+            self.szuro_torlese()
+        else:
+            event.Skip()
 
     def OnListaEnter(self, event):
         key_code = event.GetKeyCode()
