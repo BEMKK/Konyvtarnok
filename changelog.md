@@ -9,6 +9,8 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 - Újra elérhetővé vált a PDF könyvadatlapok importálása funkció.
 - Javítva a tab sorrend a keresőablakokban.
 - Javítva a numerikus delete viselkedési hibája a keresősávban.
+- Javítva az élő keresősáv címkéjének felolvasási hibája.
+- Az esc billentyű a keresőmezőben aktiválja a szűrés törlése gombot.
 
 
 
