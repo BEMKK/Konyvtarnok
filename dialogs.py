@@ -154,7 +154,9 @@ class UjdonsagokDialog(wx.Dialog):
             "Keresőablakok tab sorrendje javítva.",
             "Javítva a numerikus delete viselkedési hibája a keresősávban.",
             "Javítva az élő keresősáv címkéjének felolvasási hibája.",
-            "Az esc billentyű a keresőmezőben aktiválja a szűrés törlése gombot."
+            "Az esc billentyű a keresőmezőben aktiválja a szűrés törlése gombot.",
+            "A JSON betöltés billentyűparancsa mostantól Ctrl + I, a mentésé Ctrl + Shift + S.",
+            "A billentyűparancsok listája a Ctrl + Shift + B kombinációval nyitható meg."
         ]
 
         szoveg_box = wx.BoxSizer(wx.VERTICAL)
