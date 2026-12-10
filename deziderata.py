@@ -1109,7 +1109,7 @@ class Deziderata(wx.Frame):
 
         fileDialog = wx.FileDialog(
             self,
-            message="Jegyzék exportálása nyers JSON fájlba",
+            message="Dezideráta-jegyzék mentése nyers JSON fájlba",
             defaultDir=default_dir,
             defaultFile="deziderata.json",
             wildcard="JSON fájlok (*.json)|*.json",
@@ -1134,7 +1134,7 @@ class Deziderata(wx.Frame):
         if not self._szerkesztes_engedelyezett():
             return
         importalt_adatok = json_lista_betoltese(
-            self, "last_deziderata_dir", "Jegyzék betöltése")
+            self, "last_deziderata_dir", "Dezideráta-jegyzék importálása")
         if importalt_adatok is None:
             return
 

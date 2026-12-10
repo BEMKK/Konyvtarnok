@@ -891,7 +891,7 @@ class Konyvtarnok(wx.Frame):
         if not allomany_szerkesztheto(self.db, self):
             return
         importalt_adatok = json_lista_betoltese(
-            self, "last_allomany_dir", "Állományjegyzék megnyitása (JSON)")
+            self, "last_allomany_dir", "Állományjegyzék importálása (JSON)")
         if importalt_adatok is None:
             return
 
@@ -1003,7 +1003,7 @@ class Konyvtarnok(wx.Frame):
         default_dir = config.get("last_allomany_dir", "")
 
         ment_dlg = wx.FileDialog(
-            self, "Állományjegyzék exportálása nyers JSON fájlba", 
+            self, "Állományjegyzék mentése nyers JSON fájlba", 
             defaultDir=default_dir,
             defaultFile="allomanyjegyzek.json", 
             wildcard="JSON fájl (*.json)|*.json", 
