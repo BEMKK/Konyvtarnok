@@ -11,8 +11,11 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 - Javítva a numerikus delete viselkedési hibája a keresősávban.
 - Javítva az élő keresősáv címkéjének felolvasási hibája.
 - Az esc billentyű a keresőmezőben aktiválja a szűrés törlése gombot.
-- A JSON betöltés billentyűparancsa mostantól Ctrl + I, a mentésé Ctrl + Shift + S.
+- A JSON betöltés billentyűparancsa mostantól Ctrl + I, a mentésé Ctrl + S.
 - A billentyűparancsok listája a Ctrl + Shift + B kombinációval nyitható meg.
+- A Felvétel az állományba billentyűparancsa mindkét modulban Ctrl + Shift + F.
+- A keresés a gyűjteményekben a Ctrl + Shift + S billentyűparanccsal nyitható meg.
+
 
 
 
