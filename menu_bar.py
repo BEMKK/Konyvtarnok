@@ -47,7 +47,7 @@ class MenuBar(NezetMenuBar):
         self.katalogus = exportalas_menu.Append(wx.ID_ANY, "&Katalóguslap\tCtrl+K", "A látható lista exportálása pdf fájlba")
         fajl_menu.AppendSubMenu(exportalas_menu, '&Exportálás')
         fajl_menu.AppendSeparator()
-        self.json_export = fajl_menu.Append(wx.ID_ANY, 'Állományjegyzék mentése JSON fájlba\tCtrl+Shift+S', 'Teljes állományjegyzék mentése JSON-ba')
+        self.json_export = fajl_menu.Append(wx.ID_ANY, 'Állományjegyzék mentése JSON fájlba\tCtrl+S', 'Teljes állományjegyzék mentése JSON-ba')
         fajl_menu.AppendSeparator()
         self.kilepes = fajl_menu.Append(wx.ID_EXIT, '&Kilépés\tCtrl+W', 'Program bezárása')
         
@@ -89,7 +89,7 @@ class MenuBar(NezetMenuBar):
         }
 
         set_menu = wx.Menu()
-        self.find = set_menu.Append(wx.ID_ANY, '&Keresés a gyűjteményekben\tCTRL+Shift+F', 'Közös keresés az állományban és a deziderátában')
+        self.find = set_menu.Append(wx.ID_ANY, '&Keresés a gyűjteményekben\tCTRL+Shift+S', 'Közös keresés az állományban és a deziderátában')
         self.statisztika = set_menu.Append(wx.ID_ANY, '&Állománystatisztika\tCTRL+T', 'Statisztika készítése feltételek alapján')
         set_menu.AppendSeparator()
         self.deziderata = set_menu.Append(wx.ID_ANY, '&Dezideráta-kezelő\tCTRL+D', 'Dezideráta jegyzék kezelése')
@@ -118,12 +118,12 @@ class DeziderataMenuBar(NezetMenuBar):
         self.uj_tetel = fajl_menu.Append(wx.ID_NEW, "Új tétel\tCTRL+N")
         fajl_menu.AppendSeparator()
         self.szerk = fajl_menu.Append(wx.ID_EDIT, "Szerkesztés\tCTRL+E")
-        self.allomanyba = fajl_menu.Append(wx.ID_ANY, "Felvétel az állományba\tCTRL+F")
+        self.allomanyba = fajl_menu.Append(wx.ID_ANY, "Felvétel az állományba\tCTRL+SHIFT+F")
         self.torles = fajl_menu.Append(wx.ID_DELETE, "Törlés\tDelete")
         fajl_menu.AppendSeparator()
         self.katalogus = fajl_menu.Append(wx.ID_ANY, "Katalóguslap exportálása\tCtrl+K")
         self.json_import = fajl_menu.Append(wx.ID_ANY, "Dezideráta importálása JSON fájlból\tCtrl+I")
-        self.json_export = fajl_menu.Append(wx.ID_ANY, "Jegyzék mentése JSON fájlba\tCtrl+SHIFT+S")
+        self.json_export = fajl_menu.Append(wx.ID_ANY, "Jegyzék mentése JSON fájlba\tCtrl+S")
         fajl_menu.AppendSeparator()
         self.kilepes = fajl_menu.Append(wx.ID_EXIT, "Kilépés\tCtrl+W")
 
@@ -185,7 +185,7 @@ class DeziderataMenuBar(NezetMenuBar):
         }
 
         set_menu = wx.Menu()
-        self.find = set_menu.Append(wx.ID_ANY, '&Keresés a gyűjteményekben\tCTRL+Shift+F', 'Közös keresés az állományban és a deziderátában')
+        self.find = set_menu.Append(wx.ID_ANY, '&Keresés a gyűjteményekben\tCTRL+Shift+S', 'Közös keresés az állományban és a deziderátában')
         self.konyvtarnok_kereso_item = set_menu.Append(wx.ID_ANY, '&KönyvTárnok-kereső\tCTRL+SHIFT+K', 'KönyvTárnok kereső')
         set_menu.AppendSeparator()
         self.beallitasok = set_menu.Append(wx.ID_ANY, '&Beállítások\tCTRL+B', 'Beállítások')
@@ -205,7 +205,7 @@ class KeresoMenuBar(NezetMenuBar):
         self.megnyitas = fajl_menu.Append(wx.ID_ANY, "Adatbázis megnyitása...\tCtrl+O", "Keresési adatbázis (JSON) megnyitása")
         fajl_menu.AppendSeparator()
         self.deziderata = fajl_menu.Append(wx.ID_ANY, "Átemelés a Deziderátába\tCtrl+Shift+D")
-        self.allomany = fajl_menu.Append(wx.ID_ANY, "Átemelés az állományba\tCtrl+F")
+        self.allomany = fajl_menu.Append(wx.ID_ANY, "Átemelés az állományba\tCtrl+SHIFT+F")
         self.kilepes = fajl_menu.Append(wx.ID_EXIT, "Kilépés\tCtrl+W")
 
         self.Append(fajl_menu, "Fájl")
