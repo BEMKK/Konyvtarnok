@@ -1,6 +1,6 @@
 import logging
 import wx
-from help import sugo_megnyitasa
+from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
 from theme_manager import apply_theme_from_settings
 from data_manager import (
     szuresi_talalatok, load_hmac_json, is_same_book, MentesiHiba, DEFAULT_ADATBAZIS_FAJL,
@@ -130,11 +130,16 @@ class KeresoDialog(wx.Dialog):
         self.btn_sugo = wx.Button(self, label="Súgó")
         self.btn_sugo.Bind(wx.EVT_BUTTON, self.on_open_help)
 
-        # 8/d. F1 gyorsbillentyű a súgóhoz
+        # 8/d. Gyorsbillentyűk (egyetlen AcceleratorTable-ben!)
+        sugo_id = wx.NewIdRef()
+        billentyu_id = wx.NewIdRef()
 
-        self.Bind(wx.EVT_MENU, self.on_open_help, id=self.btn_sugo.GetId())
+        self.Bind(wx.EVT_MENU, self.on_open_help, id=sugo_id)
+        self.Bind(wx.EVT_MENU, self.on_billentyuparancsok, id=billentyu_id)
+
         self.SetAcceleratorTable(wx.AcceleratorTable([
-            (wx.ACCEL_NORMAL, wx.WXK_F1, self.btn_sugo.GetId()),
+            (wx.ACCEL_NORMAL, wx.WXK_F1, sugo_id),
+            (wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord("B"), billentyu_id),
         ]))
 
         # 9. Bezárás
@@ -683,3 +688,6 @@ class KeresoDialog(wx.Dialog):
 
     def on_open_help(self, event):
         sugo_megnyitasa(self, 4)
+
+    def on_billentyuparancsok(self, event):
+        billentyuparancsok_megnyitasa(self, 3)
