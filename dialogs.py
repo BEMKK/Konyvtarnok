@@ -1,3 +1,5 @@
+import os
+import logging
 import json
 from collections import namedtuple
 import wx
