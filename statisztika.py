@@ -4,6 +4,7 @@ import wx
 from theme_manager import apply_theme_from_settings
 from export_manager import export_statisztika_pdf
 from config_manager import load_settings, save_settings
+from help import sugo_megnyitasa
 from utils import (
     ertek_feldolgoz,
     egyedi_kitoltetlen_statisztika,
@@ -155,6 +156,15 @@ class StatisztikaDialog(wx.Dialog):
         btn_pdf.SetToolTip("A generált statisztikai jelentés mentése PDF fájlba.")
         btn_pdf.Bind(wx.EVT_BUTTON, self.on_pdf_export)
         btn_sizer.Add(btn_pdf, 0, wx.RIGHT, 10)
+
+        self.btn_sugo = wx.Button(self, label="Súgó")
+        self.btn_sugo.Bind(wx.EVT_BUTTON, self.on_open_help)
+        btn_sizer.Add(self.btn_sugo, 0, wx.RIGHT, 10)
+
+        self.Bind(wx.EVT_MENU, self.on_open_help, id=self.btn_sugo.GetId())
+        self.SetAcceleratorTable(wx.AcceleratorTable([
+            (wx.ACCEL_NORMAL, wx.WXK_F1, self.btn_sugo.GetId()),
+        ]))
 
         btn_bezaras = wx.Button(self, wx.ID_CANCEL, "Bezárás")
         btn_sizer.Add(btn_bezaras, 0)
@@ -644,3 +654,6 @@ class StatisztikaDialog(wx.Dialog):
             szures_kifejezes,
             szures_kifejezes2,
         )
+
+    def on_open_help(self, event):
+        sugo_megnyitasa(self, 3)
