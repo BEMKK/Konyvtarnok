@@ -148,7 +148,7 @@ class BeallitasokDialog(wx.Dialog):
         panel_kereso = self.panel_kereso = wx.Panel(self.notebook)
         kereso_sizer = wx.BoxSizer(wx.VERTICAL)
 
-        lbl_adatbazis = wx.StaticText(panel_kereso, label="Adatbázis (JSON fájl):")
+        lbl_adatbazis = wx.StaticText(panel_kereso, label="JSON adatbázis:")
         adatbazis_box = wx.BoxSizer(wx.HORIZONTAL)
         self.txt_adatbazis = wx.TextCtrl(panel_kereso, value=self._eredeti_kereso_utvonal)
         btn_adatbazis_talloz = wx.Button(panel_kereso, label="Tallózás...")
@@ -224,8 +224,9 @@ class BeallitasokDialog(wx.Dialog):
 
         self.SetSizer(fo_sizer)
 
-        # Ctrl+S = Mentés (ugyanaz, mint az OK gomb)
+        self.Bind(wx.EVT_MENU, self.on_open_help, id=wx.ID_HELP)
         gyorsbillentyuk = wx.AcceleratorTable([
+            (wx.ACCEL_NORMAL, wx.WXK_F1, wx.ID_HELP),
             (wx.ACCEL_CTRL, ord('S'), wx.ID_OK)
         ])
         self.SetAcceleratorTable(gyorsbillentyuk)
