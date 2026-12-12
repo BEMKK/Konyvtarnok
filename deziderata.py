@@ -22,6 +22,7 @@ from data_manager import (
     elemez_json_import,
     DEZIDERATA_ALAPERTEKEK,
     undo_lepes,
+    szoveg_szuro_egyezik,
 )
 from dialogs import json_lista_betoltese, json_import_valasztas
 from konyv_lista import lista_helyzet_megtartasa
@@ -45,6 +46,7 @@ from export_manager import katalogus_mentese
 from menu_bar import DeziderataMenuBar
 from undo_manager import (
     UndoRegiszter, UndoKezelo, ListaTarolo, rekordlista_masolata, frissit_undo_menu,
+    szovegmezo_visszavonas,
 )
 # A magyar_rendezesi_kulcs és az alkalmazas_alapmappa az utils.py-ba
 # kerültek át: tisztán szövegfeldolgozó, illetve az alkalmazás mappáját
@@ -281,6 +283,11 @@ class Deziderata(wx.Frame):
         self.rendezes_kulcs = "cim"
         self.szuro_prioritas = "mind"
         self.szuro_statusz = "mind"
+        # Az élő keresősáv aktuális (szóközöktől megtisztított) szövege; a
+        # Nézet > Szűrés értékeivel együtt (ÉS kapcsolatban) szűkíti a listát.
+        # A "Keresés törlése" gomb csak ezt törli, a menüszűrők visszaállítása
+        # továbbra is a menü "Összes" elemeivel történik. Szintén nem mentődik.
+        self.keresett_szoveg = ""
         self.lathato_items = []
         self._rendezes_mentes_hiba_jelezve = False
 
@@ -324,14 +331,33 @@ class Deziderata(wx.Frame):
         btn_box.Add(self.btn_delete, 0, wx.ALL, 5)
         btn_box.Add(self.btn_katalogus, 0, wx.ALL, 5)
 
-        # Az aktív szűrést kijelző felirat (a főablak szuro_kijelzo-jával
-        # azonos megjelenéssel). Szűrés nélkül üres.
+        # --- Élő keresősáv (a főablakéval azonos működéssel) ---
         btn_box.AddStretchSpacer(1)
-        self.szuro_kijelzo = wx.StaticText(panel, label="")
+        kereso_cimke = wx.StaticText(panel, label="Keresés")
+        self.kereso_ctrl = wx.TextCtrl(panel, size=(220, -1), style=wx.TE_PROCESS_ENTER)
+        self.kereso_ctrl.SetHint("Keresés a dezideráta-jegyzékben")
+        bmp_torles = wx.ArtProvider.GetBitmap(wx.ART_UNDO, wx.ART_BUTTON, (16, 16))
+        self.gomb_kereses_torles = wx.Button(panel, label="Keresés &törlése")
+        self.gomb_kereses_torles.SetBitmap(bmp_torles)
+        self.gomb_kereses_torles.Disable()
+
+        btn_box.Add(kereso_cimke, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT, 5)
+        btn_box.Add(self.kereso_ctrl, 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 5)
+        btn_box.Add(self.gomb_kereses_torles, 0, wx.ALL, 5)
+
+        # Az aktív szűrést/keresést kijelző felirat (a főablak szuro_kijelzo-
+        # jával azonos megjelenéssel), szűrés nélkül üres. A sor utolsó
+        # eleme, és csak a gombok után megmaradó helyet kapja: ha a felirat
+        # hosszabb, a végén "..."-ra rövidül, így soha nem szorítja ki a
+        # gombokat a szűk ablakból (a teljes szöveg az elemen GetLabel-lel
+        # és a súgószövegben (tooltip) olvasható).
+        self.szuro_kijelzo = wx.StaticText(
+            panel, label="", style=wx.ST_ELLIPSIZE_END | wx.ALIGN_RIGHT)
         szuro_font = self.szuro_kijelzo.GetFont()
         szuro_font.MakeItalic()
         self.szuro_kijelzo.SetFont(szuro_font)
-        btn_box.Add(self.szuro_kijelzo, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 15)
+        self.szuro_kijelzo.SetMinSize(wx.Size(10, -1))
+        btn_box.Add(self.szuro_kijelzo, 1, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT, 10)
 
         vbox.Add(btn_box, 0, wx.EXPAND | wx.LEFT | wx.TOP, 5)
 
@@ -401,7 +427,23 @@ class Deziderata(wx.Frame):
         self.btn_allomany.Bind(wx.EVT_BUTTON, self.on_atemeles_allomanyba)
         self.btn_delete.Bind(wx.EVT_BUTTON, self.on_delete)
         self.btn_katalogus.Bind(wx.EVT_BUTTON, self.on_katalogus_export)
-        
+
+        # Keresősáv: Ctrl+F a mezőre ugrik, Alt+T törli a keresést (mint a
+        # főablakban). A Dezideráta menüjében a Ctrl+F már nem foglalt.
+        id_kereso_fokusz = wx.NewIdRef()
+        id_kereses_torles = wx.NewIdRef()
+        self.SetAcceleratorTable(wx.AcceleratorTable([
+            (wx.ACCEL_CTRL, ord('F'), id_kereso_fokusz),
+            (wx.ACCEL_ALT, ord('T'), id_kereses_torles),
+            (wx.ACCEL_ALT, ord('t'), id_kereses_torles),
+        ]))
+        self.Bind(wx.EVT_MENU, lambda e: self.kereso_ctrl.SetFocus(), id=id_kereso_fokusz)
+        self.Bind(wx.EVT_MENU, self.OnAltTKeresesTorlese, id=id_kereses_torles)
+        self.gomb_kereses_torles.Bind(wx.EVT_BUTTON, lambda e: self.kereses_torlese())
+        self.kereso_ctrl.Bind(wx.EVT_TEXT, self.OnKeresoValtozas)
+        self.kereso_ctrl.Bind(wx.EVT_TEXT_ENTER, self.OnKeresoEnter)
+        self.kereso_ctrl.Bind(wx.EVT_KEY_DOWN, self.OnKeresoKey)
+
         # Gyorskeresés (gépeléssel ugrás a listában)
         self.gyors_kereses = GyorsListaKereso()
 
@@ -434,7 +476,10 @@ class Deziderata(wx.Frame):
         self.items.sort(key=get_sort_key)
 
     def _szures_aktiv(self):
-        return self.szuro_prioritas != "mind" or self.szuro_statusz != "mind"
+        """Igaz, ha a Nézet > Szűrés valamelyik értéke vagy a keresősáv
+        szűkíti a listát."""
+        return (self.szuro_prioritas != "mind" or self.szuro_statusz != "mind"
+                or bool(self.keresett_szoveg))
 
     def _illeszkedik_szuroknek(self, item):
         """Igaz, ha a tétel megfelel a Nézet > Szűrés aktuális beállításainak."""
@@ -444,6 +489,13 @@ class Deziderata(wx.Frame):
         if self.szuro_statusz != "mind":
             if item.get("status") != SZURO_STATUSZ_ERTEKEK.get(self.szuro_statusz):
                 return False
+        # Ugyanaz a közös predikátum és ugyanazok az alapbeállítások, mint a
+        # főablak keresősávjánál: a teljes kifejezésnek egyben, egyetlen
+        # mezőértékben kell szerepelnie (az "id" kivételével minden mezőben
+        # keres). A predikátum a keresett szöveget már kisbetűsen várja.
+        if self.keresett_szoveg and not szoveg_szuro_egyezik(
+                item, self.keresett_szoveg.lower(), False):
+            return False
         return True
 
     def _lathato_tetelek(self):
@@ -650,6 +702,8 @@ class Deziderata(wx.Frame):
         szoveg = ""
         if self._szures_aktiv():
             reszek = []
+            if self.keresett_szoveg:
+                reszek.append(f"Keresés = '{self.keresett_szoveg}'")
             if self.szuro_prioritas != "mind":
                 reszek.append(
                     f"Prioritás = '{SZURO_PRIORITAS_ERTEKEK.get(self.szuro_prioritas, self.szuro_prioritas)}'"
@@ -661,6 +715,7 @@ class Deziderata(wx.Frame):
             szoveg = f"Szűrés: {', '.join(reszek)} ({db_szam} találat)"
         if cimke.GetLabel() != szoveg:
             cimke.SetLabel(szoveg)
+            cimke.SetToolTip(szoveg)  # üres szövegnél megszünteti a súgószöveget
             cimke.GetParent().Layout()
 
     def OnMasolas(self, event=None):
@@ -669,6 +724,13 @@ class Deziderata(wx.Frame):
         Soronként egy sor, az oszlopok tabulátorral elválasztva (minden
         oszlop látható ebben a listában).
         """
+        fokusz = self._szovegmezo_fokusz()
+        if fokusz is not None:
+            # Keresőmezőben a mező saját szövegét másoljuk, nem a lista sorait.
+            if fokusz.CanCopy():
+                fokusz.Copy()
+            return
+
         indexek = sorted(osszes_kijelolt_index(self.list))
         if not indexek:
             return
@@ -688,6 +750,10 @@ class Deziderata(wx.Frame):
         self.statusbar.SetStatusText(f"{len(indexek)} tétel a vágólapra másolva.")
 
     def OnMindentKijelol(self, event=None):
+        fokusz = self._szovegmezo_fokusz()
+        if fokusz is not None:
+            fokusz.SelectAll()
+            return
         for i in range(self.list.GetItemCount()):
             self.list.Select(i, True)
 
@@ -695,8 +761,14 @@ class Deziderata(wx.Frame):
         """Szerkesztés > Kijelölés > Egyik sem (Ctrl+Shift+A).
 
         Egyetlen hívással (-1 = minden elem) szünteti meg a kijelölést; a
-        fókusz a helyén marad.
+        fókusz a helyén marad. Keresőmezőben a mező szövegkijelölését
+        szünteti meg (a kurzor a helyén marad).
         """
+        fokusz = self._szovegmezo_fokusz()
+        if fokusz is not None:
+            pont = fokusz.GetInsertionPoint()
+            fokusz.SetSelection(pont, pont)
+            return
         if self.list.GetItemCount() == 0 or self.list.GetSelectedItemCount() == 0:
             self.statusbar.SetStatusText("Nincs kijelölt tétel.")
             return
@@ -712,7 +784,8 @@ class Deziderata(wx.Frame):
         event.Skip()
 
     def OnMenuNyitas(self, event):
-        frissit_undo_menu(self.menusor.undo, self.menusor.redo, self.undo)
+        frissit_undo_menu(self.menusor.undo, self.menusor.redo, self.undo,
+                          self.FindFocus())
         # A Nézet menü rádiócsoportjai mindig a valódi állapotot mutassák.
         self.menusor.RendezesJelolese(self.rendezes_kulcs)
         self.menusor.PrioritasJelolese(self.szuro_prioritas)
@@ -726,6 +799,11 @@ class Deziderata(wx.Frame):
         self._visszavonas_vagy_megis(ismet=True)
 
     def _visszavonas_vagy_megis(self, ismet):
+        # A menü Ctrl+Z / Ctrl+Y gyorsbillentyűje a beviteli mezőtől is
+        # elveszi a billentyűt: a keresőmezőben a mező saját szövegét vonjuk
+        # vissza, nem a jegyzéken végzett műveletet.
+        if szovegmezo_visszavonas(self.FindFocus(), ismet):
+            return
         if not self._szerkesztes_engedelyezett():
             return
         if not undo_lepes(self.undo, ismet, self, self.statusbar.SetStatusText):
@@ -840,6 +918,58 @@ class Deziderata(wx.Frame):
         self.IgazitOszlopSzelesseg()
         self.FrissitStatusBar()
 
+    # --- ÉLŐ KERESŐSÁV ---
+
+    def _szovegmezo_fokusz(self):
+        """A fókuszban lévő szövegmező, vagy None. A menü gyorsbillentyűi
+        (Ctrl+C, Ctrl+A, Delete stb.) a szövegmezőtől is elveszik a
+        billentyűt, ezért ilyenkor a mező saját műveletét kell elvégezni."""
+        fokusz = self.FindFocus()
+        if isinstance(fokusz, (wx.TextCtrl, wx.SearchCtrl)):
+            return fokusz
+        return None
+
+    def OnKeresoValtozas(self, event):
+        self._kereses_beallitasa(self.kereso_ctrl.GetValue())
+
+    def _kereses_beallitasa(self, szoveg):
+        """Beállítja a keresett szöveget, és ha az érdemben változott, újraépíti
+        a listát (fókusz, kijelölés és görgetés megtartásával)."""
+        szoveg = szoveg.strip()
+        if szoveg == self.keresett_szoveg:
+            return
+        self.keresett_szoveg = szoveg
+        self.gomb_kereses_torles.Enable(bool(szoveg))
+        self._nezet_frissitese()
+
+    def OnKeresoEnter(self, event):
+        # Enterre a lista kapja a fókuszt; ha nincs kijelölt sor, az elsőt
+        # jelöljük ki (mint a főablakban).
+        if self.list.GetItemCount() > 0 and not osszes_kijelolt_index(self.list):
+            self.select_and_focus(0)
+        else:
+            self.list.SetFocus()
+
+    def OnKeresoKey(self, event):
+        if event.GetKeyCode() == wx.WXK_ESCAPE and self.kereso_ctrl.GetValue():
+            self.kereses_torlese(fokusz_a_listara=False)
+        else:
+            event.Skip()
+
+    def kereses_torlese(self, fokusz_a_listara=True):
+        """Törli a keresősáv szövegét (csak azt: a Nézet > Szűrés értékei
+        érintetlenek maradnak, azokat a menü "Összes" elemei állítják vissza)."""
+        if self.kereso_ctrl.GetValue():
+            self.kereso_ctrl.ChangeValue("")
+        self._kereses_beallitasa("")
+        if fokusz_a_listara:
+            # A letiltódó gomb ne tartsa magánál a fókuszt.
+            self.list.SetFocus()
+
+    def OnAltTKeresesTorlese(self, event=None):
+        if self.gomb_kereses_torles.IsEnabled():
+            self.kereses_torlese()
+
     # --- NÉZET: RENDEZÉS ÉS SZŰRÉS ---
 
     def _nezet_frissitese(self):
@@ -870,8 +1000,9 @@ class Deziderata(wx.Frame):
 
     def _rejtett_tetel_jelzese(self):
         wx.MessageBox(
-            "A tétel mentésre került, de az aktív szűrés miatt jelenleg nem látható "
-            "a listában. A Nézet > Szűrés menüben állíthatja át a szűrést.",
+            "A tétel mentésre került, de az aktív szűrés vagy keresés miatt jelenleg "
+            "nem látható a listában. A keresést a Keresés törlése gombbal (Alt+T), "
+            "a szűrést a Nézet > Szűrés menüben állíthatja át.",
             "Szűrés aktív", wx.OK | wx.ICON_INFORMATION, self,
         )
 
@@ -981,7 +1112,7 @@ class Deziderata(wx.Frame):
                 rejtett = sum(1 for t in felvett if t["id"] not in lathato_idk)
                 if rejtett:
                     self.statusbar.SetStatusText(
-                        f"{rejtett} új tétel az aktív szűrés miatt nem látható a listában."
+                        f"{rejtett} új tétel az aktív szűrés vagy keresés miatt nem látható a listában."
                     )
         return sikeres, visszautasitott
 
@@ -1056,6 +1187,19 @@ class Deziderata(wx.Frame):
 
     def on_delete(self, event):
         """Kijelölt tétel(ek) törlése (tömeges törlés támogatásával)."""
+        fokusz = self._szovegmezo_fokusz()
+        if fokusz is not None:
+            # A menü Delete gyorsbillentyűje a keresőmezőtől is elveheti a
+            # billentyűt, ezért ott a mező saját karaktertörlését végezzük,
+            # nem a tételek törlését (lásd a főablak OnKonyvTorles-ét).
+            tol, ig = fokusz.GetSelection()
+            if tol != ig:
+                fokusz.Remove(tol, ig)
+            else:
+                pont = fokusz.GetInsertionPoint()
+                if pont < fokusz.GetLastPosition():
+                    fokusz.Remove(pont, pont + 1)
+            return
         if not self._szerkesztes_engedelyezett():
             return
         selected_indices = osszes_kijelolt_index(self.list)
@@ -1109,7 +1253,7 @@ class Deziderata(wx.Frame):
 
         fileDialog = wx.FileDialog(
             self,
-            message="Dezideráta-jegyzék mentése nyers JSON fájlba",
+            message="Jegyzék exportálása nyers JSON fájlba",
             defaultDir=default_dir,
             defaultFile="deziderata.json",
             wildcard="JSON fájlok (*.json)|*.json",
@@ -1134,7 +1278,7 @@ class Deziderata(wx.Frame):
         if not self._szerkesztes_engedelyezett():
             return
         importalt_adatok = json_lista_betoltese(
-            self, "last_deziderata_dir", "Dezideráta-jegyzék importálása")
+            self, "last_deziderata_dir", "Jegyzék betöltése")
         if importalt_adatok is None:
             return
 
@@ -1205,7 +1349,7 @@ class Deziderata(wx.Frame):
 
     def on_katalogus_export(self, event):
         """A listában látható tételek exportálása katalóguslapként (PDF), a
-        főablakhoz hasonlóan: a szűrt és rendezett nézet, csak a látható
+        főablakhoz hasonlóan: a szűrt (kereséssel szűkített) és rendezett nézet, csak a látható
         oszlopokkal. Csak olvas, ezért betöltési hiba után sem kell letiltani."""
         kulcsok = list(self.lathato_kulcsok)
         sorok = [{k: lista_ertek(it, k) for k in kulcsok}
