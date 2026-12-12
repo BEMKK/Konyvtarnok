@@ -8,14 +8,14 @@ A projekten végrehajtott lényegi változtatások dokumentációja.
 
 - Újra elérhetővé vált a PDF könyvadatlapok importálása funkció.
 - Hozzáadtuk az élő keresősáv funkciót a Dezideráta-kezelőhöz.
-- Külön ablakot kapott a billentyűparancsok listája.
+- Külön ablakot kapott a billentyűparancsok listája saját fülekkel a modulokhoz, mely mostantól bárhonnan elérhető.
 - A súgó mostantól a Keresőből és a Statisztikából is megnyitható.
 - Javítva a tab sorrend a keresőablakokban.
 - Javítva a numerikus delete viselkedési hibája a keresősávban.
 - Javítva az élő keresősáv címkéjének felolvasási hibája.
 - Az esc billentyű a keresőmezőben aktiválja a szűrés törlése gombot.
 - A JSON betöltés billentyűparancsa mostantól Ctrl + I, a mentésé Ctrl + S.
-- A billentyűparancsok listája a Ctrl + Shift + B kombinációval nyitható meg.
+- A billentyűparancsok listája mostantól CTRL+SHIFT+B-vel nyitható meg.
 - A Felvétel az állományba billentyűparancsa mindkét modulban Ctrl + Shift + F.
 - A keresés a gyűjteményekben a Ctrl + Shift + S billentyűparanccsal nyitható meg.
 

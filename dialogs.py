@@ -152,7 +152,7 @@ class UjdonsagokDialog(wx.Dialog):
         ujdonsagok_lista = [
             "Újra elérhetővé vált a PDF könyvadatlapok importálása funkció.",
             "Hozzáadtuk az élő keresősáv funkciót a Dezideráta-kezelőhöz.",
-            "Külön ablakot kapott a billentyűparancsok listája.",
+            "- Külön ablakot kapott a billentyűparancsok listája saját fülekkel a modulokhoz, mely mostantól bárhonnan elérhető.",
             "A súgó mostantól a Keresőből és a Statisztikából is megnyitható.",
             "Keresőablakok tab sorrendje javítva.",
             "Javítva a numerikus delete viselkedési hibája a keresősávban.",
