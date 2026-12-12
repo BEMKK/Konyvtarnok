@@ -61,7 +61,7 @@ python main.py
 ├─ constants.py                # Alkalmazás‑állandók (név, verzió, állapot, alapértelmezett oszlopok, stb.)
 ├─ data_manager.py             # Adatbázis‑kezelő (KonyvAdatbazis)
 ├─ deziderata.py               # Dezideráta‑kezelő – beszerzési kívánságlista modul
-├─ dialogs.py                  # Névjegy, licencszerződés, újdonságok és fájlütközés párbeszédablak.
+├─ dialogs.py                  # Fájlütközés, JSON import választás és egyéb párbeszédablakok.
 ├─ Enekeskonyvek_adatai.json   # Példa JSON adatbázis a KönyvTárnok keresőhöz (megnyitható a Fájl > Adatbázis megnyitása menüponttal)
 ├─ exe-build.bat         # PyInstaller build script
 ├─ export_manager.py           # PDF export (egyedi, kötegelt, statisztika, katalóguslap)
@@ -74,9 +74,11 @@ python main.py
 ├─ konyv_lista.py              # Virtuális könyvlista UI a főablakban (rendezés, gyorskeresés)
 ├─ konyvdialogs.py                  # Új könyv, könyv szerkesztése és könyvadatlap megjelenítő párbeszédablakok.
 ├─ konyvtarnok_kereso.py                # KönyvTárnok kereső – keresés felhasználó által megnyitott JSON adatbázisban
+├─ licencdialog.py                     # A licencszerződést megjelenítő párbeszédablak.
 ├─ main.py                     # Belépési pont – alkalmazásindítás, hibakezelő
 ├─ main_frame.py               # Főablak (eszközsáv, keresés, lista, állapotsor)
 ├─ menu_bar.py                 # A modulok menüsora (Fájl, Szerkesztés, Nézet, , Eszközök, Súgó)
+├─ nevjegy.py                    # Névjegy párbeszédablak
 ├─ oszlop_szelesseg.py        # Segédmodul az oszlopszélességek számításához
 ├─ oszlop_valaszto.py         # Segédmodul a keresőablakok oszlopainak listájához
 ├─ quick_install_requirements.bat         # A függőségek gyors telepítésére.
@@ -85,6 +87,7 @@ python main.py
 ├─ settings.py                  # Beállítások ablak.
 ├─ statisztika.py                  # Állománystatisztika párbeszédablak.
 ├─ theme_manager.py            # Témakezelő (19 beépített színtéma)
+├─ ujdonsagok.py              # Újdonságok dialog.
 ├─ undo_manager.py                # Visszavonás és ismétlés funkció kezelése
 ├─ update.py                   # Új verzió ellenőrzése a GitHub-on.
 ├─ utils.py                # Rendezési és állománystatisztikai segédfügvények
