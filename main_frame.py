@@ -1312,12 +1312,6 @@ class Konyvtarnok(wx.Frame):
     def OnFrissites(self, event):
         check_for_updates_async(parent=self, is_manual=True)
 
-    def on_open_help(self, event):
-        sugo_megnyitasa(self, 0)
-
-    def on_billentyuparancsok(self, event):
-        billentyuparancsok_megnyitasa(self, 0)
-
     def OnLicenc(self, event):
         licenc_megjelenitese(self)
 
@@ -1498,3 +1492,9 @@ class Konyvtarnok(wx.Frame):
                            f"{len(eredmeny.uj_konyvek)} új könyv látható jelenleg a listában.")
 
         wx.MessageBox(uzenet, "Importálás sikeres", wx.OK | wx.ICON_INFORMATION, self)
+
+    def on_open_help(self, event):
+        sugo_megnyitasa(self, 1)
+
+    def on_billentyuparancsok(self, event):
+        billentyuparancsok_megnyitasa(self, 1)

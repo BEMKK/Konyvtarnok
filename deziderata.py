@@ -1552,7 +1552,7 @@ class Deziderata(wx.Frame):
         sugo_megnyitasa(self, 6)
 
     def on_billentyuparancsok(self, event):
-        billentyuparancsok_megnyitasa(self, 1)
+        billentyuparancsok_megnyitasa(self, 2)
 
     def on_beallitasok(self, event):
         # A főablak Beállítások ablaka a 2. (0-tól számolt) fülön: a

@@ -691,4 +691,4 @@ class KeresoDialog(wx.Dialog):
         sugo_megnyitasa(self, 4)
 
     def on_billentyuparancsok(self, event):
-        billentyuparancsok_megnyitasa(self, 3)
+        billentyuparancsok_megnyitasa(self, 4)

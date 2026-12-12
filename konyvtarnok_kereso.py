@@ -1447,7 +1447,7 @@ class KonyvtarnokKeresoApp(wx.Frame):
         sugo_megnyitasa(self, 7)
 
     def on_billentyuparancsok(self, event):
-        billentyuparancsok_megnyitasa(self, 2)
+        billentyuparancsok_megnyitasa(self, 3)
 
     def on_beallitasok(self, event):
         # A főablak Beállítások ablaka a 3. (0-tól számolt) fülön: KönyvTárnok-kereső.
