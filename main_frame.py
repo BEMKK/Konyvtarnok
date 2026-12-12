@@ -11,7 +11,7 @@ from kereso import KeresoDialog
 from settings import BeallitasokDialog
 from konyvdialogs import KonyvReszletekDialog, KonyvSzerkesztoDialog
 from statisztika import StatisztikaDialog
-from help import sugo_megnyitasa
+from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
 from export_manager import tomeges_export_pdf, katalogus_mentese, FajlUtkozesValasz
 from import_manager import elemez_pdf_import, alkalmaz_kivalasztott
 from config_manager import load_settings, save_settings, beallitas_mentese
@@ -1314,7 +1314,7 @@ class Konyvtarnok(wx.Frame):
         sugo_megnyitasa(self, 0)
 
     def on_billentyuparancsok(self, event):
-        sugo_megnyitasa(self, 8)
+        billentyuparancsok_megnyitasa(self, 0)
 
     def OnLicenc(self, event):
         licenc_megjelenitese(self)
