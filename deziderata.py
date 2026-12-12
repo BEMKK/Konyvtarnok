@@ -1547,7 +1547,7 @@ class Deziderata(wx.Frame):
         self.list.SetFocus()
 
     def on_open_help(self, event):
-        sugo_megnyitasa(self, 4)
+        sugo_megnyitasa(self, 6)
 
     def on_beallitasok(self, event):
         # A főablak Beállítások ablaka a 2. (0-tól számolt) fülön: a

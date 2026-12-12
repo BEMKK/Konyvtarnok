@@ -427,7 +427,7 @@ class BeallitasokDialog(wx.Dialog):
         return freq_kulcsok[idx] if 0 <= idx < len(freq_kulcsok) else "startup"
 
     def on_open_help(self, event):
-        sugo_megnyitasa(self, 6)
+        sugo_megnyitasa(self, 8)
 
 
 # ==============================================================================

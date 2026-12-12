@@ -682,4 +682,4 @@ class KeresoDialog(wx.Dialog):
                 dlg.Destroy()
 
     def on_open_help(self, event):
-        sugo_megnyitasa(self, 2)
+        sugo_megnyitasa(self, 4)
