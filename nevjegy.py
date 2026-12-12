@@ -1,5 +1,4 @@
 import logging
-import logging
 import wx
 from constants import APP_NAME, APP_VERSION
 from licencdialog import licenc_megjelenitese
