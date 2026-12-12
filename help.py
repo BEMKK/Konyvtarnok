@@ -141,7 +141,52 @@ class HelpNotebookDialog(wx.Dialog):
                 "  Új verzió ellenőrzéséhez használja a Súgó menü Frissítések keresése menüpontját, vagy nyomja meg a Ctrl+U billentyűkombinációt.\n  A program alapértelmezés szerint minden indításkor ellenőrzi a frissítéseket, ezt a beállítások ablakban módosíthatja.\n  Ha van elérhető új verzió, a felugró ablakban megjelenik annak leírása, valamint a letöltésre, a GitHub kiadási oldal megnyitására, és a frissítés elhalasztására szolgáló gombok.\n  Ha nincs elérhető frissítés, manuális ellenőrzés esetén a program felugró ablakban tájékoztat erről.\n\n"
                 "2. Frissítés letöltése, elhalasztása vagy figyelmen kívül hagyása:\n"
                 "  Az új verzió letöltéséhez kattintson a frissítés most gombra.\n  Ekkor a program automatikusan letölti és megnyitja az új verziót.\n  Amennyiben később szeretné letölteni a frissítést, kattintson a frissítés elhalasztása gombra.\n  Az Önnek megfelelő időpontban futtassa újra a frissítés keresését a fenti módon, és válassza a frissítés most opciót.\n  Amennyiben azt szeretné, hogy a program ne figyelmeztesse újra a következő frissítés megjelenéséig, jelölje be az Ezt a verziót ne jelezze többet jelölőnégyzetet, majd kattintson a frissítés elhalasztása gombra.\n  Ekkor a program megjegyzi a kihagyott verziót, és csak a következő elérhető frissítésről fog értesítést küldeni.\n Amennyiben mégis le szeretné tölteni a frissítést, végezze el a frissítés keresését a fenti módon, majd a felugró értesítésben vegye ki a pipát a négyzetből, és kattintson a frissítés most gombra.\n"
-            ),
+            )
+        ]
+
+        for tab_title, content in pages_data:
+            page = wx.Panel(self.notebook)
+            sizer = wx.BoxSizer(wx.VERTICAL)
+            txt = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY)
+            txt.SetValue(content)
+            sizer.Add(txt, 1, wx.EXPAND | wx.ALL, 5)
+            page.SetSizer(sizer)
+            self.notebook.AddPage(page, tab_title)
+
+        main_sizer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 10)
+        
+        # --- Bezárás gomb (Escape támogatással) ---
+        btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
+        
+        # A wx.ID_CANCEL azonosító automatikusan hozzárendeli az Escape gombot a dialog bezárásához
+        btn_bezaras = wx.Button(self, wx.ID_CANCEL, label="Bezárás")
+        btn_bezaras.SetDefault()
+        btn_sizer.Add(btn_bezaras, 0)
+        
+        main_sizer.Add(btn_sizer, 0, wx.ALIGN_RIGHT | wx.RIGHT | wx.BOTTOM, 10)
+        
+        # Téma beállítása
+        apply_theme_from_settings(self)
+
+        self.SetSizer(main_sizer)
+
+class BillentyuparancsokNotebookDialog(wx.Dialog):
+    def __init__(self, parent):
+        super().__init__(
+            parent, 
+            title="Billentyűparancsok", 
+            size=(750, 550),
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+        )
+        
+        self.init_ui()
+        self.CentreOnParent()
+
+    def init_ui(self):
+        main_sizer = wx.BoxSizer(wx.VERTICAL)
+        self.notebook = wx.Notebook(self)
+
+        pages_data = [
             (
                 "Billentyűparancsok",
                 "BILLENTYŰPARANCSOK LISTÁJA\n\n"
@@ -274,6 +319,12 @@ class HelpNotebookDialog(wx.Dialog):
 
 def sugo_megnyitasa(parent, ful=0):
     dlg = HelpNotebookDialog(parent)
+    dlg.notebook.SetSelection(ful)
+    dlg.ShowModal()
+    dlg.Destroy()
+
+def billentyuparancsok_megnyitasa(parent, ful=0):
+    dlg = BillentyuparancsokNotebookDialog(parent)
     dlg.notebook.SetSelection(ful)
     dlg.ShowModal()
     dlg.Destroy()
