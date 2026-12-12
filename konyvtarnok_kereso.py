@@ -33,7 +33,7 @@ from data_manager import (
     undo_lepes,
 )
 from gyors_kereses import GyorsListaKereso, osszes_kijelolt_index
-from help import sugo_megnyitasa
+from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
 from settings import azonos_utvonal, beallitasok_megnyitasa_gyermekbol
 from utils import masolas_vagolapra_szoveg, osszetett_rendezesi_kulcs
 from menu_bar import KeresoMenuBar
@@ -805,6 +805,8 @@ class KonyvtarnokKeresoApp(wx.Frame):
         self.Bind(wx.EVT_MENU, self.on_open_help, menusor.help)
         self.Bind(wx.EVT_MENU, self.on_menu_deziderata_kezelo, menusor.deziderata_kezelo)
         self.Bind(wx.EVT_MENU, self.on_beallitasok, menusor.beallitasok)
+        self.Bind(wx.EVT_MENU, self.on_open_help, menusor.help)
+        self.Bind(wx.EVT_MENU, self.on_billentyuparancsok, menusor.billentyu)
 
         # Menüelemek tiltása
         self.Bind(wx.EVT_UPDATE_UI, self.OnUpdateUndoUI, id=self.menusor.undo.GetId())
@@ -1441,7 +1443,10 @@ class KonyvtarnokKeresoApp(wx.Frame):
         )
 
     def on_open_help(self, event):
-        sugo_megnyitasa(self, 5)
+        sugo_megnyitasa(self, 7)
+
+    def on_billentyuparancsok(self, event):
+        billentyuparancsok_megnyitasa(self, 2)
 
     def on_beallitasok(self, event):
         # A főablak Beállítások ablaka a 3. (0-tól számolt) fülön: KönyvTárnok-kereső.

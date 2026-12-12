@@ -1,6 +1,5 @@
 import wx
 
-
 class NezetMenuBar(wx.MenuBar):
     """Közös ősosztály a három ablak menüsorához: a Nézet menü rádiócsoportjainak
     (rendezés, szűrések) jelölését végző segédek. Az utódok a kulcs -> menüelem
@@ -194,6 +193,7 @@ class DeziderataMenuBar(NezetMenuBar):
 
         help_menu = wx.Menu()
         self.help = help_menu.Append(wx.ID_ANY, "Súgó\tF1")
+        self.billentyu = help_menu.Append(wx.ID_ANY, '&Billentyűparancsok\tCtrl+Shift+B', 'Az alkalmazás billentyűparancsainak listája')
 
         self.Append(help_menu, "Súgó")
 
@@ -262,5 +262,6 @@ class KeresoMenuBar(NezetMenuBar):
 
         help_menu = wx.Menu()
         self.help = help_menu.Append(wx.ID_ANY, '&Súgó\tF1', 'Az alkalmazás súgója és billentyűparancsai')
+        self.billentyu = help_menu.Append(wx.ID_ANY, '&Billentyűparancsok\tCtrl+Shift+B', 'Az alkalmazás billentyűparancsainak listája')
 
         self.Append(help_menu, "Súgó")

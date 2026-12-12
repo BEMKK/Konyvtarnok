@@ -6,7 +6,7 @@ import uuid
 import wx
 from config_manager import load_settings, save_settings, beallitas_mentese
 from theme_manager import apply_theme_from_settings
-from help import sugo_megnyitasa
+from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
 from settings import beallitasok_megnyitasa_gyermekbol
 from data_manager import (
     load_hmac_json,
@@ -405,9 +405,10 @@ class Deziderata(wx.Frame):
         self.Bind(wx.EVT_MENU, self.OnVisszavonas, menusor.undo)
         self.Bind(wx.EVT_MENU, self.OnMegis, menusor.redo)
         self.Bind(wx.EVT_MENU, self.on_kereses, menusor.find)
-        self.Bind(wx.EVT_MENU, self.on_open_help, menusor.help)
         self.Bind(wx.EVT_MENU, self.on_konyvtarnok_kereso, menusor.konyvtarnok_kereso_item)
         self.Bind(wx.EVT_MENU, self.on_beallitasok, menusor.beallitasok)
+        self.Bind(wx.EVT_MENU, self.on_open_help, menusor.help)
+        self.Bind(wx.EVT_MENU, self.on_billentyuparancsok, menusor.billentyu)
 
         # Menüelemek tiltása
         self.Bind(wx.EVT_UPDATE_UI, self.OnUpdateUndoUI, id=self.menusor.undo.GetId())
@@ -1548,6 +1549,9 @@ class Deziderata(wx.Frame):
 
     def on_open_help(self, event):
         sugo_megnyitasa(self, 6)
+
+    def on_billentyuparancsok(self, event):
+        billentyuparancsok_megnyitasa(self, 1)
 
     def on_beallitasok(self, event):
         # A főablak Beállítások ablaka a 2. (0-tól számolt) fülön: a
