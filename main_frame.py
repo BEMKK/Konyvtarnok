@@ -4,11 +4,11 @@ import re
 import logging
 from constants import APP_TITLE, MEZO_DEFINICIOK
 from dialogs import (
-    NevjegyDialog, UjdonsagokDialog, FajlutkozesDialog, exportal_egy_konyv,
-    licenc_megjelenitese, eroforras_utvonal, json_lista_betoltese, json_import_valasztas,
+    FajlutkozesDialog, exportal_egy_konyv, json_lista_betoltese, json_import_valasztas,
 )
 from kereso import KeresoDialog
 from settings import BeallitasokDialog
+from nevjegy import NevjegyDialog
 from konyvdialogs import KonyvReszletekDialog, KonyvSzerkesztoDialog
 from statisztika import StatisztikaDialog
 from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
@@ -20,14 +20,15 @@ from konyvtarnok_kereso import KonyvtarnokKeresoApp
 from menu_bar import MenuBar
 from konyv_lista import KonyvListaCtrl, lista_helyzet_megtartasa
 from deziderata import Deziderata, DeziderataFajlTarolo
+from ujdonsagok import UjdonsagokDialog
 from data_manager import (
     szoveg_szuro_egyezik, szuresi_talalatok, MentesiHiba,
     elemez_json_import, allomany_szerkesztheto, undo_lepes,
 )
-from utils import statisztikai_szures, masolas_vagolapra_szoveg
+from utils import statisztikai_szures, masolas_vagolapra_szoveg, eroforras_utvonal
 from update import check_for_updates_async
 from undo_manager import frissit_undo_menu, szovegmezo_visszavonas
-
+from licencdialog import licenc_megjelenitese
 
 class Konyvtarnok(wx.Frame):
     def __init__(self, adatbazis):
