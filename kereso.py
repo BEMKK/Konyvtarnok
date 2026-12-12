@@ -1,6 +1,6 @@
 import logging
 import wx
-
+from help import sugo_megnyitasa
 from theme_manager import apply_theme_from_settings
 from data_manager import (
     szuresi_talalatok, load_hmac_json, is_same_book, MentesiHiba, DEFAULT_ADATBAZIS_FAJL,
@@ -125,6 +125,18 @@ class KeresoDialog(wx.Dialog):
         self.btn_torles = wx.Button(self, label="Törlés...")
         self.btn_torles.Bind(wx.EVT_BUTTON, self.on_torles)
 
+        # 8/c. Súgó
+
+        self.btn_sugo = wx.Button(self, label="Súgó")
+        self.btn_sugo.Bind(wx.EVT_BUTTON, self.on_open_help)
+
+        # 8/d. F1 gyorsbillentyű a súgóhoz
+
+        self.Bind(wx.EVT_MENU, self.on_open_help, id=self.btn_sugo.GetId())
+        self.SetAcceleratorTable(wx.AcceleratorTable([
+            (wx.ACCEL_NORMAL, wx.WXK_F1, self.btn_sugo.GetId()),
+        ]))
+
         # 9. Bezárás
         self.btn_bezaras = wx.Button(self, wx.ID_CANCEL, label="Bezárás")
 
@@ -161,10 +173,11 @@ class KeresoDialog(wx.Dialog):
 
         # Alsó állapotsor és gombsor
         bottom_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        bottom_sizer.Add(self.statusz_text, 0, wx.ALIGN_CENTER_VERTICAL)
-        bottom_sizer.AddStretchSpacer(1)
+        bottom_sizer.Add(self.statusz_text, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 15)
         bottom_sizer.Add(self.btn_reszletek, 0, wx.RIGHT, 5)
         bottom_sizer.Add(self.btn_torles, 0, wx.RIGHT, 5)
+        bottom_sizer.AddStretchSpacer(1)
+        bottom_sizer.Add(self.btn_sugo, 0, wx.RIGHT, 5)
         bottom_sizer.Add(self.btn_bezaras, 0)
         main_sizer.Add(bottom_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -667,3 +680,6 @@ class KeresoDialog(wx.Dialog):
                 dlg = DeziderataReszletekDialog(self, adat)
                 dlg.ShowModal()
                 dlg.Destroy()
+
+    def on_open_help(self, event):
+        sugo_megnyitasa(self, 2)
