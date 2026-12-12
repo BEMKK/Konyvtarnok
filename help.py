@@ -51,19 +51,26 @@ class HelpNotebookDialog(wx.Dialog):
                 "  A legutóbbi művelet visszavonásához használja a Szerkesztés menü Visszavonás parancsát, vagy a Ctrl+Z billentyűparancsot.\nA művelet ismételt végrehajtásához válassza a menü Mégis menüpontját, vagy használja a Ctrl+Y billentyűket.\n"
             ),
             (
-                "Keresés és statisztika",
-                "KERESÉS, SZŰRÉS, RENDEZÉS ÉS ÁLLOMÁNYSTATISZTIKA\n\n"
+                "Keresősáv és rendezés",
+                "KERESÉS, SZŰRÉS ÉS RENDEZÉS\n\n"
                 "1. Élő keresősáv a főablakban:\n"
-                "  A főablak felső részén található keresőmezővel (Ctrl + F) gépelés közben azonnal szűrheti az állományt. A rendszer a könyvek minden adatmezőjében (cím, szerző, kiadó, év stb.) keres.\n\n"
-                "2. Keresés a gyűjteményekben (összesített kereső):\n"
-                "  Az Eszközök -> Keresés a gyűjteményekben menüponttal vagy a Ctrl + Shift + F billentyűkombinációval megnyitható keresőablakban (mely a Dezideráta-kezelőből is elérhető) közösen kereshet az állományban és a deziderátában. A keresőablak felső részén először a beállítások találhatók: a Keresés helye lenyíló lista (Mindenhol, Dezideráta, Állomány) és a Csak teljes szó jelölőnégyzet. Alattuk áll a keresett kifejezés mezője a Keresés törlése és a Keresés gombbal, majd a Keresés ezekben az oszlopokban jelölőnégyzetes lista (amelynek első sora az Összes oszlop). A keresést a Keresés gombbal vagy a kifejezés mezőben leütött Entert kezdeményezheti. A Keresés törlése gomb alapértelmezetten le van tiltva, és csak akkor érhető el, ha a mezőben szöveg van, vagy a listában található találat. Megnyomásával a mező és a találati lista is kiürül, a fókusz pedig a keresőmezőre kerül. Az ablak megnyitásakor a fókusz a keresett kifejezés mezőjén áll. A Tab billentyűvel a következő sorrendben haladhat végig a vezérlőkön: Keresés helye, Csak teljes szó, Keresett kifejezés, Keresés törlése, Keresés, Keresés ezekben az oszlopokban, Találatok, Részletek, Törlés, Bezárás. A keresés után (0 találat esetén is) a fókusz a találati listára kerül, így a képernyőolvasó azonnal felolvassa a találatok számát. A találati listából a kívánt tételre duplán kattintva, az Entert lenyomva vagy a Részletek gombot használva azonnal megtekintheti annak részletes adatlapját anélkül, hogy a főablak listáját felülírná, a Delete billentyűvel vagy a Törlés gombbal pedig (megerősítés után) törölheti a kijelölt tételt. A kijelölt találat adatait a Ctrl + C billentyűparancs másolja a vágólapra. A vezérlők Alt billentyűs gyorsbillentyűkkel is elérhetők, a felirataikban az aláhúzott betű jelzi őket. A teljes lista a Billentyűparancsok fülön található.\n\n"
-                "3. Szűrés törlése:\n"
-                "  Aktív szűrés vagy keresés esetén a lista feletti 'Szűrés törlése' gomb aktívvá válik, rákattintva visszaállíthatja a teljes könyvállomány megjelenítését.\n  Szűrés törléséhez kattintson erre a gombra, vagy nyomja meg az Alt + T billentyűt.\n\n"
-                "4. Állománystatisztika készítése:\n"
-                "  Az Eszközök -> Állománystatisztika menüpontban (Ctrl + T) részletes kimutatásokat készíthet az állományról. Kiválaszthatja a statisztika alapját (pl. Kiadó, Kiadás éve, Kiadás évszázada, Kiadás évtizede, Kötés típusa, Példány forrása, Státusz stb.), majd szűrhet egy adott értékre vagy a hiányzó adatokra (\"Nincs kitöltve\"). A találatokat lehetősége van cím, szűrési szempont vagy az állomány aktuális rendezési szempontja szerint rendezni, valamint azokra a fő listát leszűrni.\n  Ha a fő listát leszűri a statisztikai jelentés találataira, a program a jelentésnél kiválasztott rendezési szempont szerint rendezi a listát. A szűrés törléséhez kattintson a szűrés törlése gombra, ekkor visszaáll a teljes lista és az Ön által korábban kiválasztott alapértelmezett rendezés.\n  Fontos: Amennyiben szűrt nézetben megváltoztatja a rendezést, a szűrés törlésekor ez lesz az alapértelmezett, vagyis érvényben marad!\n  Az állománystatisztikában lehetősége van kereszttáblás összehasonlítást készíteni második szempont hozzáadásával, illetve ennek a szempontnak is választhat értéket.\n  Az elkészült jelentéseket az ablakban olvashatja, vagy PDF formátumba exportálhatja.\n\n"
-                "5. Állomány rendezése:\n"
-                "  A Nézet menü Rendezés menüpontjában vagy az Alt billentyűparancsokkal (lásd a billentyűparancsok listáját) tetszőlegesen sorba rendezheti a könyveket.\n"
+                "  A főablak és a dezideráta-kezelő felső részén található keresőmezővel (Ctrl + F) gépelés közben azonnal szűrheti az állományt. A rendszer a könyvek minden adatmezőjében (cím, szerző, kiadó, év stb.) keres.\n  Aktív szűrés vagy keresés esetén a lista feletti 'Szűrés törlése' gomb aktívvá válik, rákattintva visszaállíthatja a teljes könyvállomány megjelenítését.\n  Szűrés törléséhez kattintson erre a gombra, vagy nyomja meg az Alt + T billentyűt.\n\n"
+                "2. Állomány rendezése:\n"
+                "  A Nézet menü Rendezés menüpontjában vagy az Alt billentyűparancsokkal (lásd a billentyűparancsok listáját) tetszőlegesen sorba rendezheti a listában megjelenő könyveket mind a főablakban, mind a Deziderátában.\n  Az aktív rendezést a menüben a képernyőolvasó is jelzi az adott opcióra navigálva.\n"
             ),
+            (
+                "Állománystatisztika",
+                "AZ ÁLLOMÁNYSTATISZTIKA FUNKCIÓ HASZNÁLATA\n\n"
+                "1. Állománystatisztika készítése:\n"
+                "  Az Eszközök -> Állománystatisztika menüpontban (Ctrl + T) részletes kimutatásokat készíthet az állományról. Kiválaszthatja a statisztika feltételét (pl. Kiadó, Kiadás éve, Kiadás évszázada, stb.) illetve feltételét, majd szűrhet egy adott értékre vagy a hiányzó adatokra (\"Nincs kitöltve\").\n  A találatokat lehetősége van cím, szűrési szempont vagy az állomány aktuális rendezési szempontja szerint rendezni, valamint azokra a fő listát leszűrni.\n  Ha a fő listát leszűri a statisztikai jelentés találataira, a program a jelentésnél kiválasztott rendezési szempont szerint rendezi a listát.\n  A szűrés törléséhez kattintson a szűrés törlése gombra, ekkor visszaáll a teljes lista a korábban kiválasztott alapértelmezett rendezés szerint.\n  Fontos: Amennyiben szűrt nézetben megváltoztatja a rendezést, a szűrés törlésekor ez lesz az alapértelmezett, vagyis érvényben marad!\n\n"
+                "2. Összehasonlítás és exportálás:\n"
+                "  Az állománystatisztikában lehetősége van kereszttáblás összehasonlítást készíteni második szempont hozzáadásával, illetve ennek a szempontnak is választhat értéket.\n  Az elkészült jelentéseket az ablakban olvashatja, vagy PDF formátumba exportálhatja.\n"
+                ),
+            (
+                "Keresés a gyűjteményekben dialog",
+                "A KÖZÖS KERESŐABLAK HASZNÁLATA\n\n"
+                "  Az Eszközök -> Keresés a gyűjteményekben menüponttal vagy a Ctrl + Shift + F billentyűkombinációval megnyitható keresőablakban (mely a Dezideráta-kezelőből is elérhető) közösen kereshet az állományban és a deziderátában. A keresőablak felső részén először a beállítások találhatók: a Keresés helye lenyíló lista (Mindenhol, Dezideráta, Állomány) és a Csak teljes szó jelölőnégyzet. Alattuk áll a keresett kifejezés mezője a Keresés törlése és a Keresés gombbal, majd a Keresés ezekben az oszlopokban jelölőnégyzetes lista (amelynek első sora az Összes oszlop). A keresést a Keresés gombbal vagy a kifejezés mezőben leütött Entert kezdeményezheti. A Keresés törlése gomb alapértelmezetten le van tiltva, és csak akkor érhető el, ha a mezőben szöveg van, vagy a listában található találat. Megnyomásával a mező és a találati lista is kiürül, a fókusz pedig a keresőmezőre kerül. Az ablak megnyitásakor a fókusz a keresett kifejezés mezőjén áll. A Tab billentyűvel a következő sorrendben haladhat végig a vezérlőkön: Keresés helye, Csak teljes szó, Keresett kifejezés, Keresés törlése, Keresés, Keresés ezekben az oszlopokban, Találatok, Részletek, Törlés, Bezárás. A keresés után (0 találat esetén is) a fókusz a találati listára kerül, így a képernyőolvasó azonnal felolvassa a találatok számát. A találati listából a kívánt tételre duplán kattintva, az Entert lenyomva vagy a Részletek gombot használva azonnal megtekintheti annak részletes adatlapját anélkül, hogy a főablak listáját felülírná, a Delete billentyűvel vagy a Törlés gombbal pedig (megerősítés után) törölheti a kijelölt tételt. A kijelölt találat adatait a Ctrl + C billentyűparancs másolja a vágólapra. A vezérlők Alt billentyűs gyorsbillentyűkkel is elérhetők, a felirataikban az aláhúzott betű jelzi őket. A teljes lista a Billentyűparancsok fülön található.\n"
+                ),
                 (
                 "Adatmentés",
                 "PDF ÉS JSON FÁJLOK KEZELÉSE\n\n"
@@ -144,11 +151,14 @@ class HelpNotebookDialog(wx.Dialog):
             )
         ]
 
+        self.text_ctrls = []
+
         for tab_title, content in pages_data:
             page = wx.Panel(self.notebook)
             sizer = wx.BoxSizer(wx.VERTICAL)
             txt = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY)
             txt.SetValue(content)
+            self.text_ctrls.append(txt)
             sizer.Add(txt, 1, wx.EXPAND | wx.ALL, 5)
             page.SetSizer(sizer)
             self.notebook.AddPage(page, tab_title)
@@ -170,6 +180,11 @@ class HelpNotebookDialog(wx.Dialog):
 
         self.SetSizer(main_sizer)
 
+    def fokusz_szovegmezore(self):
+        idx = self.notebook.GetSelection()
+        if 0 <= idx < len(self.text_ctrls):
+            self.text_ctrls[idx].SetFocus()
+
 class BillentyuparancsokNotebookDialog(wx.Dialog):
     def __init__(self, parent):
         super().__init__(
@@ -188,9 +203,8 @@ class BillentyuparancsokNotebookDialog(wx.Dialog):
 
         pages_data = [
             (
-                "Billentyűparancsok",
-                "BILLENTYŰPARANCSOK LISTÁJA\n\n"
-                "   1. A főablak billentyűparancsai:\n"
+                "Főablak",
+                "A FŐABLAK BILLENTYŰPARANCSAI\n\n"
                 "  Enter                 - Kijelölt könyv adatlapjának megnyitása\n"
                 "  Ctrl + N              - Új könyv felvétele\n"
                 "  Ctrl + E              - Kijelölt könyv szerkesztése\n"
@@ -226,7 +240,10 @@ class BillentyuparancsokNotebookDialog(wx.Dialog):
                 "  Ctrl + Z        - Utolsó művelet visszavonása.\n"
                 "  Ctrl + Y        - Visszavont művelet ismételt végrehajtása.\n"
                 "  Ctrl + W              - Ablak bezárása\n\n"
-                "   2. A Dezideráta-kezelő billentyűparancsai:\n"
+                ),
+            (
+                "Dezideráta-kezelő",
+                "A DEZIDERÁTA-KEZELŐ BILLENTYŰPARANCSAI\n\n"
                 "  Enter                 - Kijelölt tétel adatlapjának megnyitása\n"
                 "  Ctrl + N              - Új tétel hozzáadása\n"
                 "  Ctrl + E              - Kijelölt tétel szerkesztése\n"
@@ -250,7 +267,10 @@ class BillentyuparancsokNotebookDialog(wx.Dialog):
                 "  Ctrl + Shift + K      - KönyvTárnok kereső megnyitása\n"
                 "  Ctrl + B        - A beállítások ablak megnyitása.\n"
                 "  Ctrl + W        - Ablak bezárása\n\n"
-                "   3. A KönyvTárnok kereső billentyűparancsai:\n"
+                ),
+            (
+                "KönyvTárnok-kereső",
+                "A KÖNYVTÁRNOK-KERESŐ BILLENTYŰPARANCSAI\n\n"
                 "  Ctrl + O              - Adatbázis megnyitása\n"
                 "  Enter a keresőmezőben - Találatok keresése és megjelenítése\n"
                 "  Enter a találati listán - Helyi menü megnyitása\n"
@@ -275,7 +295,10 @@ class BillentyuparancsokNotebookDialog(wx.Dialog):
                 "  Alt + E               - Találatok rendezése a kiadás éve szerint\n"
                 "  Ctrl + B        - A beállítások ablak megnyitása.\n"
                 "  Ctrl + W        - Ablak bezárása\n\n"
-                "   4. A Keresés a gyűjteményekben ablak billentyűparancsai:\n"
+                ),
+            (
+                "Kereső-dialog",
+                "A KERESÉS A GYŰJTEMÉNYEKBEN DIALOG BILLENTYŰPARANCSAI\n\n"
                 "  Enter a keresőmezőben - Keresés indítása\n"
                 "  Enter a találati listán - Kijelölt tétel adatlapjának megnyitása\n"
                 "  Delete a találati listán - Kijelölt tétel törlése\n"
@@ -291,11 +314,14 @@ class BillentyuparancsokNotebookDialog(wx.Dialog):
             )
         ]
 
+        self.text_ctrls = []
+
         for tab_title, content in pages_data:
             page = wx.Panel(self.notebook)
             sizer = wx.BoxSizer(wx.VERTICAL)
             txt = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY)
             txt.SetValue(content)
+            self.text_ctrls.append(txt)
             sizer.Add(txt, 1, wx.EXPAND | wx.ALL, 5)
             page.SetSizer(sizer)
             self.notebook.AddPage(page, tab_title)
@@ -317,14 +343,21 @@ class BillentyuparancsokNotebookDialog(wx.Dialog):
 
         self.SetSizer(main_sizer)
 
+    def fokusz_szovegmezore(self):
+        idx = self.notebook.GetSelection()
+        if 0 <= idx < len(self.text_ctrls):
+            self.text_ctrls[idx].SetFocus()
+
 def sugo_megnyitasa(parent, ful=0):
     dlg = HelpNotebookDialog(parent)
     dlg.notebook.SetSelection(ful)
+    wx.CallAfter(dlg.fokusz_szovegmezore)
     dlg.ShowModal()
     dlg.Destroy()
 
 def billentyuparancsok_megnyitasa(parent, ful=0):
     dlg = BillentyuparancsokNotebookDialog(parent)
     dlg.notebook.SetSelection(ful)
+    wx.CallAfter(dlg.fokusz_szovegmezore)
     dlg.ShowModal()
     dlg.Destroy()
