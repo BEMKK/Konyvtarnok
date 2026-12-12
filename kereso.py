@@ -1,6 +1,7 @@
 import logging
 import wx
-from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
+from help import sugo_megnyitasa
+from billentyuparancsok import billentyuparancsok_megnyitasa
 from theme_manager import apply_theme_from_settings
 from data_manager import (
     szuresi_talalatok, load_hmac_json, is_same_book, MentesiHiba, DEFAULT_ADATBAZIS_FAJL,

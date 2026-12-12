@@ -11,7 +11,8 @@ from settings import BeallitasokDialog
 from nevjegy import NevjegyDialog
 from konyvdialogs import KonyvReszletekDialog, KonyvSzerkesztoDialog
 from statisztika import StatisztikaDialog
-from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
+from help import sugo_megnyitasa
+from billentyuparancsok import billentyuparancsok_megnyitasa
 from export_manager import tomeges_export_pdf, katalogus_mentese, FajlUtkozesValasz
 from import_manager import elemez_pdf_import, alkalmaz_kivalasztott
 from config_manager import load_settings, save_settings, beallitas_mentese

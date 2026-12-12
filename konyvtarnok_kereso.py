@@ -33,7 +33,8 @@ from data_manager import (
     undo_lepes,
 )
 from gyors_kereses import GyorsListaKereso, osszes_kijelolt_index
-from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
+from help import sugo_megnyitasa
+from billentyuparancsok import billentyuparancsok_megnyitasa
 from settings import azonos_utvonal, beallitasok_megnyitasa_gyermekbol
 from utils import masolas_vagolapra_szoveg, osszetett_rendezesi_kulcs
 from menu_bar import KeresoMenuBar

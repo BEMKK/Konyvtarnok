@@ -6,7 +6,8 @@ import uuid
 import wx
 from config_manager import load_settings, save_settings, beallitas_mentese
 from theme_manager import apply_theme_from_settings
-from help import sugo_megnyitasa, billentyuparancsok_megnyitasa
+from help import sugo_megnyitasa
+from billentyuparancsok import billentyuparancsok_megnyitasa
 from settings import beallitasok_megnyitasa_gyermekbol
 from data_manager import (
     load_hmac_json,

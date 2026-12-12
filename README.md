@@ -56,6 +56,7 @@ python main.py
 ## Projektstruktúra
 
 ```
+├─ billentyuparancsok.py      # Billentyűparancsok listája dialog.
 ├─ changelog.md                # Változásnapló
 ├─ config_manager.py           # Beállításkezelő (settings.json)
 ├─ constants.py                # Alkalmazás‑állandók (név, verzió, állapot, alapértelmezett oszlopok, stb.)
@@ -67,7 +68,7 @@ python main.py
 ├─ export_manager.py           # PDF export (egyedi, kötegelt, statisztika, katalóguslap)
 ├─ Futtatas.bat                # Indítóscript
 ├─ gyors_kereses.py                # A lista gépelés közbeni szűrése mindhárom modulban
-├─ help.py              # Súgó és billentyűparancsok
+├─ help.py              # Súgó dialog
 ├─ ikon.ico                    # Alkalmazásikon
 ├─ import_manager.py          # PDF fájlok feldolgozása és importálása.
 ├─ kereso.py                  # Keresés a gyűjteményekben dialog.

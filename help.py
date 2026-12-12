@@ -5,8 +5,8 @@ class HelpNotebookDialog(wx.Dialog):
     def __init__(self, parent):
         super().__init__(
             parent, 
-            title="Súgó és használati útmutató", 
-            size=(750, 550),
+            title="Súgó", 
+            size=(750, 600),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
         
@@ -59,7 +59,7 @@ class HelpNotebookDialog(wx.Dialog):
                 "  A Nézet menü Rendezés menüpontjában vagy az Alt billentyűparancsokkal (lásd a billentyűparancsok listáját) tetszőlegesen sorba rendezheti a listában megjelenő könyveket mind a főablakban, mind a Deziderátában.\n  Az aktív rendezést a menüben a képernyőolvasó is jelzi az adott opcióra navigálva.\n"
             ),
             (
-                "Állománystatisztika",
+                "Statisztika",
                 "AZ ÁLLOMÁNYSTATISZTIKA FUNKCIÓ HASZNÁLATA\n\n"
                 "1. Állománystatisztika készítése:\n"
                 "  Az Eszközök -> Állománystatisztika menüpontban (Ctrl + T) részletes kimutatásokat készíthet az állományról. Kiválaszthatja a statisztika feltételét (pl. Kiadó, Kiadás éve, Kiadás évszázada, stb.) illetve feltételét, majd szűrhet egy adott értékre vagy a hiányzó adatokra (\"Nincs kitöltve\").\n  A találatokat lehetősége van cím, szűrési szempont vagy az állomány aktuális rendezési szempontja szerint rendezni, valamint azokra a fő listát leszűrni.\n  Ha a fő listát leszűri a statisztikai jelentés találataira, a program a jelentésnél kiválasztott rendezési szempont szerint rendezi a listát.\n  A szűrés törléséhez kattintson a szűrés törlése gombra, ekkor visszaáll a teljes lista a korábban kiválasztott alapértelmezett rendezés szerint.\n  Fontos: Amennyiben szűrt nézetben megváltoztatja a rendezést, a szűrés törlésekor ez lesz az alapértelmezett, vagyis érvényben marad!\n\n"
@@ -67,7 +67,7 @@ class HelpNotebookDialog(wx.Dialog):
                 "  Az állománystatisztikában lehetősége van kereszttáblás összehasonlítást készíteni második szempont hozzáadásával, illetve ennek a szempontnak is választhat értéket.\n  Az elkészült jelentéseket az ablakban olvashatja, vagy PDF formátumba exportálhatja.\n"
                 ),
             (
-                "Keresés a gyűjteményekben dialog",
+                "Keresés a gyűjteményekben",
                 "A KÖZÖS KERESŐABLAK HASZNÁLATA\n\n"
                 "  Az Eszközök -> Keresés a gyűjteményekben menüponttal vagy a Ctrl + Shift + F billentyűkombinációval megnyitható keresőablakban (mely a Dezideráta-kezelőből is elérhető) közösen kereshet az állományban és a deziderátában. A keresőablak felső részén először a beállítások találhatók: a Keresés helye lenyíló lista (Mindenhol, Dezideráta, Állomány) és a Csak teljes szó jelölőnégyzet. Alattuk áll a keresett kifejezés mezője a Keresés törlése és a Keresés gombbal, majd a Keresés ezekben az oszlopokban jelölőnégyzetes lista (amelynek első sora az Összes oszlop). A keresést a Keresés gombbal vagy a kifejezés mezőben leütött Entert kezdeményezheti. A Keresés törlése gomb alapértelmezetten le van tiltva, és csak akkor érhető el, ha a mezőben szöveg van, vagy a listában található találat. Megnyomásával a mező és a találati lista is kiürül, a fókusz pedig a keresőmezőre kerül. Az ablak megnyitásakor a fókusz a keresett kifejezés mezőjén áll. A Tab billentyűvel a következő sorrendben haladhat végig a vezérlőkön: Keresés helye, Csak teljes szó, Keresett kifejezés, Keresés törlése, Keresés, Keresés ezekben az oszlopokban, Találatok, Részletek, Törlés, Bezárás. A keresés után (0 találat esetén is) a fókusz a találati listára kerül, így a képernyőolvasó azonnal felolvassa a találatok számát. A találati listából a kívánt tételre duplán kattintva, az Entert lenyomva vagy a Részletek gombot használva azonnal megtekintheti annak részletes adatlapját anélkül, hogy a főablak listáját felülírná, a Delete billentyűvel vagy a Törlés gombbal pedig (megerősítés után) törölheti a kijelölt tételt. A kijelölt találat adatait a Ctrl + C billentyűparancs másolja a vágólapra. A vezérlők Alt billentyűs gyorsbillentyűkkel is elérhetők, a felirataikban az aláhúzott betű jelzi őket. A teljes lista a Billentyűparancsok fülön található.\n"
                 ),
@@ -185,178 +185,8 @@ class HelpNotebookDialog(wx.Dialog):
         if 0 <= idx < len(self.text_ctrls):
             self.text_ctrls[idx].SetFocus()
 
-class BillentyuparancsokNotebookDialog(wx.Dialog):
-    def __init__(self, parent):
-        super().__init__(
-            parent, 
-            title="Billentyűparancsok", 
-            size=(750, 550),
-            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
-        )
-        
-        self.init_ui()
-        self.CentreOnParent()
-
-    def init_ui(self):
-        main_sizer = wx.BoxSizer(wx.VERTICAL)
-        self.notebook = wx.Notebook(self)
-
-        pages_data = [
-            (
-                "Főablak",
-                "A FŐABLAK BILLENTYŰPARANCSAI\n\n"
-                "  Enter                 - Kijelölt könyv adatlapjának megnyitása\n"
-                "  Ctrl + N              - Új könyv felvétele\n"
-                "  Ctrl + E              - Kijelölt könyv szerkesztése\n"
-                "  Ctrl + S          - Mentés (párbeszédablakokban a módosításokat, a listában az állományjegyzéket menti JSON-ként)\n"
-                "  Ctrl + A              - Összes elem kijelölése a listában\n"
-                "  Ctrl + Shift + A      - Kijelölés törlése\n"
-                "  Delete                - Kijelölt könyv(ek) törlése\n"
-                "  Ctrl + Shift + I      - Egy vagy több könyvadatlap importálása PDF fájlból\n"
-                "  Ctrl + Shift + E      - Egy vagy több könyvadatlap exportálása PDF fájlba\n"
-                "  Ctrl + I      - Állományjegyzék betöltése JSON fájlból\n"
-                "  Ctrl + K                - Katalóguslap mentése PDF fájlba\n"
-                "  Ctrl + C            - Kijelölt könyv vágólapra másolása a látható oszlopokkal\n"
-                "  Ctrl + F              - Élő keresősáv fókuszba helyezése\n"
-                "  Ctrl + Shift + S      - Keresés a gyűjteményekben párbeszédablak megnyitása\n"
-                "  Ctrl + T              - Állománystatisztika megnyitása\n"
-                "  Ctrl + D              - Dezideráta-kezelő megnyitása\n"
-                "  Ctrl + Shift + K      - KönyvTárnok kereső megnyitása\n"
-                "  Ctrl + B              - Beállítások ablak megnyitása\n"
-                "  Alt + C               - Rendezés cím szerint\n"
-                "  Alt + S               - Rendezés összeállító szerint\n"
-                "  Alt + K               - Rendezés kiadó szerint\n"
-                "  Alt + E               - Rendezés a kiadás éve szerint\n"
-                "  Alt + O               - Rendezés oldalszám szerint\n"
-                "  Alt + M               - Rendezés méret szerint\n"
-                "  Alt + D               - Rendezés bekerülés dátuma szerint\n"
-                "  Alt + T               - Szűrés törlése\n"
-                "  F1                    - Súgó megnyitása\n"
-                "  Ctrl + Shift + B        - Billentyűparancsok megnyitása\n"
-                "  Ctrl + Shift + U      - Újdonságok megjelenítése\n"
-                "  Ctrl + Shift + N      - Névjegy megjelenítése\n"
-                "  Ctrl + U      - Frissítések keresése\n"
-                "  ESC                   - Párbeszédablakok bezárása, élő keresősávban a mező ürítése és szűrés törlése\n"
-                "  Ctrl + Z        - Utolsó művelet visszavonása.\n"
-                "  Ctrl + Y        - Visszavont művelet ismételt végrehajtása.\n"
-                "  Ctrl + W              - Ablak bezárása\n\n"
-                ),
-            (
-                "Dezideráta-kezelő",
-                "A DEZIDERÁTA-KEZELŐ BILLENTYŰPARANCSAI\n\n"
-                "  Enter                 - Kijelölt tétel adatlapjának megnyitása\n"
-                "  Ctrl + N              - Új tétel hozzáadása\n"
-                "  Ctrl + E              - Kijelölt tétel szerkesztése\n"
-                "  Ctrl + S              - Módosítások mentése (párbeszédablakokban, listában a a jegyzék mentése json fájlba)\n"
-                "  Ctrl + A              - Összes tétel kijelölése\n"
-                "  Ctrl + Shift + A      - Kijelölés törlése\n"
-                "  Delete                - Kijelölt tétel(ek) törlése\n"
-                "  Ctrl + Shift + F              - Kijelölt tétel(ek) felvétele a fő könyvállományba\n"
-                "  Alt + C               - Rendezés cím szerint\n"
-                "  Alt + S               - Rendezés összeállító szerint\n"
-                "  Alt + K               - Rendezés kiadó szerint\n"
-                "  Alt + E               - Rendezés a kiadás éve szerint\n"
-                "  Ctrl + K                - Katalóguslap mentése PDF fájlba\n"
-                "  Ctrl + C            - Kijelölt könyv vágólapra másolása\n"
-                "  Ctrl + I      - Dezideráta-jegyzék betöltése JSON fájlból\n"
-                "  Ctrl + Z        - Utolsó művelet visszavonása.\n"
-                "  Ctrl + Y        - Visszavont művelet ismételt végrehajtása.\n"
-                "  Ctrl + F              - Élő keresősáv fókuszba helyezése\n"
-                "  Ctrl + Shift + S      - Keresés a gyűjteményekben párbeszédablak megnyitása\n"
-                "  F1                    - Súgó megnyitása\n"
-                "  Ctrl + Shift + K      - KönyvTárnok kereső megnyitása\n"
-                "  Ctrl + B        - A beállítások ablak megnyitása.\n"
-                "  Ctrl + W        - Ablak bezárása\n\n"
-                ),
-            (
-                "KönyvTárnok-kereső",
-                "A KÖNYVTÁRNOK-KERESŐ BILLENTYŰPARANCSAI\n\n"
-                "  Ctrl + O              - Adatbázis megnyitása\n"
-                "  Enter a keresőmezőben - Találatok keresése és megjelenítése\n"
-                "  Enter a találati listán - Helyi menü megnyitása\n"
-                "  Ctrl + A              - Összes találat kijelölése\n"
-                "  Ctrl + Shift + A      - Kijelölés törlése\n"
-                "  Ctrl + C              - Kijelölt találat(ok) másolása a vágólapra\n"
-                "  Ctrl + D              - Dezideráta-kezelő megnyitása\n"
-                "  Ctrl + Shift + D              - Kijelölt találat(ok) felvétele a Dezideráta-jegyzékbe\n"
-                "  Ctrl + Shift + F              - Kijelölt találat(ok) felvétele a fő könyvállományba\n"
-                "  Ctrl + Z              - Utolsó átemelés visszavonása\n"
-                "  Ctrl + Y              - Visszavont átemelés ismételt végrehajtása\n"
-                "  Alt + F               - Ugrás a keresendő kifejezés mezőjére\n"
-                "  Alt + T               - Keresés törlése\n"
-                "  Alt + R               - Keresés indítása\n"
-                "  Alt + O               - Ugrás a Keresés ezekben az oszlopokban listára\n"
-                "  Alt + A               - Csak teljes szó\n"
-                "  Alt + L               - Ugrás a találatok listájára\n"
-                "  F1                    - Súgó megnyitása\n"
-                "  Alt + C               - Találatok rendezése cím szerint\n"
-                "  Alt + S               - Találatok rendezése összeállító szerint\n"
-                "  Alt + K               - Találatok rendezése kiadó szerint\n"
-                "  Alt + E               - Találatok rendezése a kiadás éve szerint\n"
-                "  Ctrl + B        - A beállítások ablak megnyitása.\n"
-                "  Ctrl + W        - Ablak bezárása\n\n"
-                ),
-            (
-                "Kereső-dialog",
-                "A KERESÉS A GYŰJTEMÉNYEKBEN DIALOG BILLENTYŰPARANCSAI\n\n"
-                "  Enter a keresőmezőben - Keresés indítása\n"
-                "  Enter a találati listán - Kijelölt tétel adatlapjának megnyitása\n"
-                "  Delete a találati listán - Kijelölt tétel törlése\n"
-                "  Ctrl + C              - Kijelölt találat másolása a vágólapra\n"
-                "  Alt + H               - Keresés helye (Mindenhol, Dezideráta, Állomány)\n"
-                "  Alt + A               - Csak teljes szó\n"
-                "  Alt + F               - Ugrás a keresett kifejezés mezőjére\n"
-                "  Alt + T               - Keresés törlése\n"
-                "  Alt + R               - Keresés indítása\n"
-                "  Alt + O               - Ugrás a Keresés ezekben az oszlopokban listára\n"
-                "  Alt + L               - Ugrás a találatok listájára\n"
-                "  ESC                   - Ablak bezárása\n"
-            )
-        ]
-
-        self.text_ctrls = []
-
-        for tab_title, content in pages_data:
-            page = wx.Panel(self.notebook)
-            sizer = wx.BoxSizer(wx.VERTICAL)
-            txt = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY)
-            txt.SetValue(content)
-            self.text_ctrls.append(txt)
-            sizer.Add(txt, 1, wx.EXPAND | wx.ALL, 5)
-            page.SetSizer(sizer)
-            self.notebook.AddPage(page, tab_title)
-
-        main_sizer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 10)
-        
-        # --- Bezárás gomb (Escape támogatással) ---
-        btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        
-        # A wx.ID_CANCEL azonosító automatikusan hozzárendeli az Escape gombot a dialog bezárásához
-        btn_bezaras = wx.Button(self, wx.ID_CANCEL, label="Bezárás")
-        btn_bezaras.SetDefault()
-        btn_sizer.Add(btn_bezaras, 0)
-        
-        main_sizer.Add(btn_sizer, 0, wx.ALIGN_RIGHT | wx.RIGHT | wx.BOTTOM, 10)
-        
-        # Téma beállítása
-        apply_theme_from_settings(self)
-
-        self.SetSizer(main_sizer)
-
-    def fokusz_szovegmezore(self):
-        idx = self.notebook.GetSelection()
-        if 0 <= idx < len(self.text_ctrls):
-            self.text_ctrls[idx].SetFocus()
-
 def sugo_megnyitasa(parent, ful=0):
     dlg = HelpNotebookDialog(parent)
-    dlg.notebook.SetSelection(ful)
-    wx.CallAfter(dlg.fokusz_szovegmezore)
-    dlg.ShowModal()
-    dlg.Destroy()
-
-def billentyuparancsok_megnyitasa(parent, ful=0):
-    dlg = BillentyuparancsokNotebookDialog(parent)
     dlg.notebook.SetSelection(ful)
     wx.CallAfter(dlg.fokusz_szovegmezore)
     dlg.ShowModal()
