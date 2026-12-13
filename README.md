@@ -67,6 +67,7 @@ python main.py
 ├─ exe-build.bat         # PyInstaller build script
 ├─ export_manager.py           # PDF export (egyedi, kötegelt, statisztika, katalóguslap)
 ├─ Futtatas.bat                # Indítóscript
+├─ gui_utils.py               # wx-et igénylő segédfügvények
 ├─ gyors_kereses.py                # A lista gépelés közbeni szűrése mindhárom modulban
 ├─ help.py              # Súgó dialog
 ├─ ikon.ico                    # Alkalmazásikon
