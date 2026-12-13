@@ -28,6 +28,7 @@ class UjdonsagokDialog(wx.Dialog):
             "Keresőablakok tab sorrendje javítva.",
             "Javítva a numerikus delete viselkedési hibája a keresősávban.",
             "Javítva az élő keresősáv címkéjének felolvasási hibája.",
+            "Javítva a kijelölt szöveg elejére és végére ugrás többsoros szerkesztőmezőkben.",
             "Az esc billentyű a keresőmezőben aktiválja a szűrés törlése gombot.",
             "A JSON betöltés billentyűparancsa mostantól Ctrl + I, a mentésé Ctrl + S.",
             "A billentyűparancsok listája a Ctrl + Shift + B kombinációval nyitható meg.",
