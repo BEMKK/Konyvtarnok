@@ -32,6 +32,19 @@ from collections import defaultdict
 # ALKALMAZÁS-ALAPMAPPA MEGHATÁROZÁSA
 # ==============================================================================
 
+def eroforras_utvonal(fajlnev):
+    """Csomagolt (PyInstaller) és forrásból futtatott környezetben is megkeresi a fájlt."""
+    helyek = [
+        getattr(sys, '_MEIPASS', None),
+        os.path.dirname(os.path.abspath(__file__)),
+        os.path.dirname(os.path.abspath(sys.argv[0])) if sys.argv and sys.argv[0] else None,
+    ]
+    for hely in helyek:
+        if hely:
+            ut = os.path.join(hely, fajlnev)
+            if os.path.exists(ut):
+                return ut
+    return None
 
 def alkalmazas_alapmappa():
     """A program (exe vagy script) mappájához kötött abszolút alapútvonal,
