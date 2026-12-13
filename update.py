@@ -14,6 +14,7 @@ import wx
 
 from constants import APP_VERSION
 from config_manager import load_settings, save_settings
+from gui_utils import bind_selection_arrow_behavior
 
 GITHUB_API_URL = "https://api.github.com/repos/BEMKK/Konyvtarnok/releases/latest"
 
@@ -424,6 +425,7 @@ class FrissitesDialog(wx.Dialog):
             lbl_notes = wx.StaticText(self, label="Kiadási megjegyzések:")
             main_sizer.Add(lbl_notes, 0, wx.LEFT | wx.RIGHT | wx.TOP, 6)
             txt_notes = wx.TextCtrl(self, value=release_notes, style=wx.TE_MULTILINE | wx.TE_READONLY)
+            bind_selection_arrow_behavior(txt_notes)
             main_sizer.Add(txt_notes, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
         # Az adott verzió kihagyása. Ha a felhasználó korábban már kihagyta

@@ -21,6 +21,7 @@ from constants import (
 from dialogs import exportal_egy_konyv
 # Betöltési hiba után védett főállomány ellenőrzése a mentés előtt.
 from data_manager import allomany_szerkesztheto
+from gui_utils import bind_selection_arrow_behavior
 
 class KonyvReszletekDialog(wx.Dialog):
     """Könyv adatainak kizárólagos megjelenítése (Olvasó mód - NVDA kompatibilis)."""
@@ -67,6 +68,7 @@ class KonyvReszletekDialog(wx.Dialog):
             self,
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SUNKEN
         )
+        bind_selection_arrow_behavior(self.olvaso_panel)
         self.olvaso_panel.SetMargins(24, 10)
         self.olvaso_panel.SetValue(self.general_szoveg())
 
@@ -321,6 +323,7 @@ class DeziderataReszletekDialog(wx.Dialog):
             self,
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_SUNKEN
         )
+        bind_selection_arrow_behavior(self.olvaso_panel)
         self.olvaso_panel.SetMargins(24, 10)
         self.olvaso_panel.SetValue(self.general_szoveg())
         self.main_sizer.Add(self.olvaso_panel, 1, wx.EXPAND | wx.ALL, 15)

@@ -1,6 +1,6 @@
-import os
 import logging
 import wx
+from gui_utils import bind_selection_arrow_behavior
 from theme_manager import apply_theme_from_settings
 from utils import eroforras_utvonal
 
@@ -14,6 +14,7 @@ class LicencDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.szoveg_mezo = wx.TextCtrl(self, value=szoveg,
                                        style=wx.TE_MULTILINE | wx.TE_READONLY)
+        bind_selection_arrow_behavior(self.szoveg_mezo)
         sizer.Add(self.szoveg_mezo, 1, wx.EXPAND | wx.ALL, 10)
         ok = wx.Button(self, wx.ID_OK, "&OK")
         ok.SetDefault()

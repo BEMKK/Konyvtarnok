@@ -1,4 +1,5 @@
 import wx
+from gui_utils import bind_selection_arrow_behavior
 from theme_manager import apply_theme_from_settings
 
 class BillentyuparancsokNotebookDialog(wx.Dialog):
@@ -111,6 +112,7 @@ class BillentyuparancsokNotebookDialog(wx.Dialog):
             page = wx.Panel(self.notebook)
             sizer = wx.BoxSizer(wx.VERTICAL)
             txt = wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY)
+            bind_selection_arrow_behavior(txt)
             txt.SetValue(content)
             self.text_ctrls.append(txt)
             sizer.Add(txt, 1, wx.EXPAND | wx.ALL, 5)
