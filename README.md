@@ -12,7 +12,7 @@ A **KönyvTárnok** egy akadálymentes asztali alkalmazás könyvgyűjtemények 
 
 - **Könyvállomány kezelése** – könyvek felvétele, szerkesztése, megtekintése és törlése.
 - **Védett adatbázis** – az állományjegyzék (`allomanyjegyzek.json`) és a dezideráta-jegyzék (`deziderata.json`) Hmac adatintegritásvédelemmel van ellátva.
-- **PDF-export** – könyvadatlapok exportálása PDF formátumba (`reportlab`), egyedi és kötegelt módban.
+- **PDF import-export** – könyvadatlapok importálása és exportálása PDF formátumba, egyedi és kötegelt módban.
 - **Állományjegyzék mentése / betöltése** – a teljes katalógus védelem nélküli JSON fájlba menthető; visszatöltéskor a program elemzi a fájlt, és egy választó párbeszédablakban engedi kijelölni az importálandó új vagy a meglévő könyveket kiegészítő tételeket.
 - **Dezideráta‑kezelő** – beszerezni kívánt könyvek listájának kezelése, átemelési lehetőséggel a fő állományba.
 - **KönyvTárnok kereső** – felhasználó által megnyitott JSON adatbázisban keres (Fájl > Adatbázis megnyitása, Ctrl+O), a találatok közvetlenül felvehetők az állományba vagy a dezideráta‑jegyzékbe.
